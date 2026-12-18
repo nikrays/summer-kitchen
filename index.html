@@ -32,7 +32,7 @@
 <canvas id="view" tabindex="0" aria-label="Интерактивный интерьер. Тяните мышью для обзора."></canvas>
 <div id="shade"></div>
 <header>
-<div class="identity"><img src="assets/mark.svg" alt=""><div><h1>Летняя кухня</h1><p title="Площадь общей комнаты без санузла и перегородок">34,43 м² <i></i> <span class="capacity">12 мест</span></p></div></div>
+<div class="identity"><img src="assets/mark.svg" alt=""><div><h1>Летняя кухня</h1><p title="Площадь общей комнаты без санузла и перегородок">34,43 м² <i></i> <span class="capacity">12 мест</span></p></div><button id="aboutMobile" aria-label="О проекте и настройках"><svg><use href="#info"/></svg></button></div>
 <div class="length glass" role="group" aria-label="Длина гарнитура"><span>Гарнитур</span><button data-length="48">4,8 м</button><button data-length="38">3,8 м</button></div>
 <div class="tools">
 <div class="glass resources" role="group" aria-label="Файлы проекта">
@@ -70,13 +70,16 @@
 <button aria-label="Обычная 3D-графика" title="Интерактивная графика" id="realtime" aria-pressed="false">3D</button>
 </div>
 <div id="side">
-<button id="graphics" class="circle glass" title="Графика и быстродействие" aria-label="Настройки графики"><svg viewBox="0 0 24 24"><path d="M3.9 19a10 10 0 1 1 16.2 0Z M12 14.5l4.7-6.1M5 13h1.5M8 7.5l1 1.3M12 5.5V7M17.5 13H19"/><circle cx="12" cy="15" r="1.5"/></svg></button>
-<button id="saveShot" class="circle glass" title="Сохранить кадр без панелей" aria-label="Сохранить кадр"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
 <button class="circle glass" id="bath" aria-label="В санузел" title="Перейти в санузел · B"><svg viewBox="0 0 24 24"><path d="M4 21h16M6 20V3h12v17M6 3l8 2v16l-8-1m5-7v-2"/></svg></button>
-<button id="labels" class="circle glass" aria-pressed="false" title="Размеры зон" aria-label="Размеры зон"><svg><use href="#pin"/></svg></button>
-<button id="tv" class="circle glass" title="Включить ТВ · T" aria-pressed="false" aria-label="Телевизор"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg></button>
-<button id="resetView" class="circle glass" title="Вернуть исходный вид" aria-label="Вернуть исходный вид"><svg><use href="#reset"/></svg></button>
-<button id="hide" class="circle glass" title="Скрыть интерфейс · H" aria-label="Скрыть интерфейс"><svg><use href="#eye"/></svg></button>
+<button class="circle glass" id="more" aria-expanded="false" aria-controls="actions" aria-label="Действия с интерьером" title="Действия"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+<div id="actions" role="group" aria-label="Действия с интерьером">
+<button id="graphics" data-label="Графика" class="circle glass" title="Графика и быстродействие" aria-label="Настройки графики"><svg viewBox="0 0 24 24"><path d="M3.9 19a10 10 0 1 1 16.2 0Z M12 14.5l4.7-6.1M5 13h1.5M8 7.5l1 1.3M12 5.5V7M17.5 13H19"/><circle cx="12" cy="15" r="1.5"/></svg></button>
+<button id="saveShot" data-label="Сохранить кадр" class="circle glass" title="Сохранить кадр без панелей" aria-label="Сохранить кадр"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+<button id="labels" data-label="Размеры зон" class="circle glass" aria-pressed="false" title="Размеры зон" aria-label="Размеры зон"><svg><use href="#pin"/></svg></button>
+<button id="tv" data-label="Телевизор" class="circle glass" title="Включить ТВ · T" aria-pressed="false" aria-label="Телевизор"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg></button>
+<button id="resetView" data-label="Исходный вид" class="circle glass" title="Вернуть исходный вид" aria-label="Вернуть исходный вид"><svg><use href="#reset"/></svg></button>
+<button id="hide" data-label="Скрыть панели" class="circle glass" title="Скрыть интерфейс · H" aria-label="Скрыть интерфейс"><svg><use href="#eye"/></svg></button>
+</div>
 </div>
 <button id="show" class="glass circle" aria-label="Показать интерфейс"><svg><use href="#eye"/></svg></button>
 <div id="bottom">

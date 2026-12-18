@@ -22,6 +22,7 @@ let angle=-2.83,elevation=.91,distance=1,lastTime=0,queued=false,dirty=true,stic
 let drag=false,zoomBase=0,wasPinch=false
 const walkPoint=new Vector3(3.16,1.62,.46)
 const plan=initPlan(floor,(x,z)=>{
+ if(!api)return false
  if(inBath(x,z)){photo(7);return true}
  if(!clear(x,z))return false
  go('walk',[x,z])
@@ -284,7 +285,21 @@ async function share(){
   setTimeout(()=>{b.innerHTML=icon('link');b.title='Ссылка на этот вид'},2000)
  }catch{window.prompt('Скопируйте ссылку на этот вид',url.href)}
 }
+function actionMenu(){
+ const side=$('#side'),more=$('#more'),actions=$('#actions')
+ const expanded=()=>more.getAttribute('aria-expanded')==='true'
+ const set=value=>more.setAttribute('aria-expanded',String(value))
+ more.onclick=()=>set(!expanded())
+ actions.addEventListener('click',e=>{if(e.target.closest('button'))set(false)})
+ document.addEventListener('pointerdown',e=>{if(expanded()&&!actions.contains(e.target)&&!more.contains(e.target))set(false)},true)
+ side.addEventListener('focusout',e=>{if(e.relatedTarget&&!side.contains(e.relatedTarget))set(false)})
+ window.addEventListener('keydown',e=>{
+  if(expanded()&&e.key==='Escape'){e.preventDefault();set(false);more.focus()}
+ })
+ matchMedia('(max-width:760px),(max-height:550px)').addEventListener('change',()=>set(false))
+}
 function events(){
+ actionMenu()
  $('#shareView').onclick=share
  $('#bath').onclick=$('#exitBath').onclick=()=>photo(inside()?0:7)
  const selection='?kitchen='+(extended?48:38)+'&seats=12'
@@ -328,7 +343,7 @@ function events(){
  for(let b of $$('[data-to]'))b.onclick=()=>go(b.dataset.to)
  $('#tv').onclick=()=>{tvOn=!tvOn;api.tv(tvOn?1:0);pressed($('#tv'),tvOn);$('#tv').title=tvOn?'Выключить ТВ · T':'Включить ТВ · T';refresh()}
  $('#day').onclick=()=>light(false);$('#night').onclick=()=>light(true)
- $('#labels').onclick=()=>labels(!markers);$('#details').onclick=()=>info()
+ $('#labels').onclick=()=>labels(!markers);$('#aboutMobile').onclick=$('#details').onclick=()=>info()
  $('#hide').onclick=$('#show').onclick=()=>ui.classList.toggle('clean')
  $('#full').onclick=fullscreen;$('#resetView').onclick=reset
  if(!document.fullscreenEnabled)$('#full').hidden=true
@@ -479,8 +494,15 @@ async function start(){
 }
 start().catch(err=>{
  console.error(err)
- $('.loading').innerHTML='<span>Не удалось открыть 3D. Проверьте поддержку WebGL 2 в браузере.</span><button>Повторить</button><button>Открыть план</button>'
+ const box=$('.loading')
+ box.innerHTML='<span>Не удалось открыть 3D. Проверьте подключение и поддержку WebGL 2 в браузере.</span><button>Повторить</button><button>Открыть план</button>'
+ for(const id of ['showGallery','showMaterials','showOrder']){
+  const link=document.createElement('a')
+  link.textContent=$('#'+id+' span').textContent
+  link.href=$('#'+id).href+location.search
+  box.append(link)
+ }
  const [reload,flat]=$$('.loading button')
  reload.onclick=()=>location.reload()
- flat.onclick=()=>{ui.dataset.mode='plan';$('#load').hidden=true;floor.hidden=false;$('#bottom').hidden=true;plan.show()}
+ flat.onclick=()=>{mode=ui.dataset.mode='plan';$('#load').hidden=true;floor.hidden=false;$('#bottom').hidden=true;$('#aboutMobile').hidden=$('#details').hidden=$('#full').hidden=true;$('.length').hidden=true;plan.show()}
 })
