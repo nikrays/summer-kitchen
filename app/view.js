@@ -245,26 +245,46 @@ export async function loadView(canvas,room=false){
   for(const f of flames)f.layers.enable(2)
  }
  const reflect=room?reflectRoom(renderer,scene,cam,uniforms):null
- let pending=null,current=null
+ let pending,current
  function setPhoto(key,notify){
-  pending=key
+  if(pending){
+   pending.onload=pending.onerror=null
+   pending.removeAttribute('src')
+   pending=null
+  }
+  const photo=uniforms.photo360
   uniforms.usePhoto.value=0
+  if(key&&current===key){
+   uniforms.usePhoto.value=1
+   notify(true)
+   return
+  }
+  current=null
+  photo.value?.dispose()
+  photo.value=null
   if(!key)return
-  function activate(texture){
-   if(pending!==key){if(texture!==uniforms.photo360.value)texture.dispose();return}
-   if(uniforms.photo360.value!==texture)uniforms.photo360.value?.dispose()
-   uniforms.photo360.value=texture
+  const image=pending=new Image()
+  image.decoding='async'
+  image.onload=()=>{
+   if(pending!==image)return
+   pending=null
+   image.onload=image.onerror=null
+   const texture=new T.Texture(image)
+   texture.wrapS=T.RepeatWrapping
+   texture.magFilter=texture.minFilter=T.LinearFilter
+   texture.generateMipmaps=false
+   texture.needsUpdate=true
+   photo.value=texture
    uniforms.usePhoto.value=1
    current=key
    notify(true)
   }
-  if(current===key){activate(uniforms.photo360.value);return}
-  loader.load(assetURL(key+'.webp'),texture=>{
-   texture.wrapS=T.RepeatWrapping
-   texture.magFilter=texture.minFilter=T.LinearFilter
-   texture.generateMipmaps=false
-   activate(texture)
-  },undefined,()=>{if(pending===key)notify(false)})
+  image.onerror=()=>{
+   if(pending!==image)return
+   pending=null
+   notify(false)
+  }
+  image.src=assetURL(key+'.webp')
  }
  function draw(orbit=false,budget=0){
   const p=cam.position

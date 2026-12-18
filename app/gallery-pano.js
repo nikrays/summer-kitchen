@@ -21,13 +21,16 @@ export function panorama(canvas){
  })
  const globe=new T.Mesh(new T.SphereGeometry(6,52,36),material)
  scene.add(globe)
- let entry,origin=new T.Euler(),zoom=1
+ let queued=0,entry,origin=new T.Euler(),zoom=1
  function disposeTexture(){
+  cancelAnimationFrame(queued);queued=0
   material.uniforms.panorama.value?.dispose()
   material.uniforms.panorama.value=null
   entry=null
  }
+ function update(){if(!queued)queued=requestAnimationFrame(draw)}
  function draw(){
+  queued=0
   if(!entry||!canvas.clientWidth||!canvas.clientHeight)return
   const w=canvas.clientWidth,h=canvas.clientHeight
   const dpr=Math.min(2,devicePixelRatio||1,3840/w,2560/h)
@@ -42,6 +45,8 @@ export function panorama(canvas){
   entry=pic
   const tex=new T.Texture(img)
   tex.wrapS=T.RepeatWrapping
+  tex.generateMipmaps=false
+  tex.minFilter=T.LinearFilter
   tex.needsUpdate=true
   material.uniforms.panorama.value=tex
   const [,pos,target]=cameras[pic.camera]
@@ -52,15 +57,15 @@ export function panorama(canvas){
   zoom=1;draw()
  }
  return {
-  setImage,draw,clear:disposeTexture,
+  setImage,draw:update,clear:disposeTexture,
   rotate(dx,dy){
    const speed=camera.fov*Math.PI/180/Math.max(1,canvas.clientHeight)
    camera.rotation.y+=dx*speed
    camera.rotation.x=clamp(camera.rotation.x+dy*speed,-1.54,1.54)
-   draw()
+   update()
   },
-  reset(){camera.rotation.copy(origin);zoom=1;draw()},
-  zoom(value){zoom=clamp(zoom*value,.69,3.6);draw()},
+  reset(){camera.rotation.copy(origin);zoom=1;update()},
+  zoom(value){zoom=clamp(zoom*value,.69,3.6);update()},
   destroy(){disposeTexture();globe.geometry.dispose();material.dispose();renderer.dispose();renderer.forceContextLoss()}
  }
 }

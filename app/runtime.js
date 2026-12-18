@@ -21,10 +21,11 @@ export function graphics(api,refresh){
   document.body.dataset.device=cpu?'cpu':'webgl'
  }
  updateLabel()
- function moving(t=performance.now()){
-  until=t+(cpu?300:165)
+ function moving(t=performance.now(),entering=false){
+  const hold=cpu?(entering?720:300):165
+  until=t+hold
   if(timer)clearTimeout(timer)
-  timer=setTimeout(()=>{timer=0;until=0;refresh()},cpu?320:180)
+  timer=setTimeout(()=>{timer=0;until=0;refresh()},hold+20)
  }
  function prepare(t){
   if(!done)return true

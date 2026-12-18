@@ -35,7 +35,7 @@ export async function mountGallery(root,args,events={}){
  $('#panoCount').textContent=Object.keys(maps).length
  let selection=[],index=0,current,sphere=null,serial=0,scale=1,x=0,y=0
  const pointers=new Map()
- let swipe=null,pinch=0
+ let swipe=null,pinch=0,pendingImage
  const is360=()=>series==='360'&&!canvas.hidden
  function zoomBy(mult,px=0,py=0){
   if(is360()){sphere.zoom(mult);return}
@@ -63,10 +63,12 @@ export async function mountGallery(root,args,events={}){
  resize.observe(stage)
  signal.addEventListener('abort',()=>{
   serial++;resize.disconnect();sphere?.destroy()
+  pendingImage?.removeAttribute('src')
   full.removeAttribute('src');mini.removeAttribute('src')
  },{once:true})
  async function display(i){
   const token=++serial
+  pendingImage?.removeAttribute("src");pendingImage=null
   const n=selection.length
   index=(i+n)%n
   const pic=current=selection[index]
@@ -120,9 +122,9 @@ export async function mountGallery(root,args,events={}){
   }
  }
  function readImage(src){
-  const image=new Image()
+  const image=pendingImage=new Image()
   image.src=src
-  return image.decode().then(()=>image)
+  return image.decode().then(()=>image).finally(()=>{if(pendingImage===image)pendingImage=null})
  }
  function choose(tag,i=0){
   series=tag

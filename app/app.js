@@ -82,6 +82,7 @@ function go(next,point){
  if(mode==='plan'){plan.hide();floor.hidden=true}
  ui.classList.remove('clean')
  ui.dataset.mode=mode=next
+ if(next==='walk'||next==='orbit')visual.moving(performance.now(),true)
  if(mode!=='camera')quality()
  for(let b of $$('[data-to]'))pressed(b,b.dataset.to===mode)
  if(mode==='plan'){
@@ -311,6 +312,10 @@ function events(){
   link.onclick=e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey)return
    e.preventDefault();release()
+   if(section==='gallery'&&mode==='camera'){
+    api.setPhoto(null)
+    $('#sheets').addEventListener('close',quality,{once:true})
+   }
    show(section)
   }
  }
