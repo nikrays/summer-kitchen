@@ -235,7 +235,7 @@ nav button{padding-inline:clamp(12px,1.2vw,20px)}
 .graphics p{min-height:65px}
 .graphics dl{font-size:13px}
 .graphics dd{max-width:176px}
-[data-moving] .glass,[data-moving] #inspect{backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-device=cpu] .glass,[data-device=cpu] #inspect{backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(max-height:720px){#side .circle{width:36px;height:36px}#side{gap:5px}}
 @media(max-height:550px) and (orientation:landscape){#side .circle{width:29px;height:29px}#side{gap:4px}}
 

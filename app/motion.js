@@ -80,8 +80,65 @@ export function panoramaWindow(scene,pool,shader){
  }
 }
 
-// Draw interaction frames into a smaller, single-sample buffer. The canvas stays full size.
-export function motionBuffer(renderer){
+// A block is skipped only if its full bounding box is outside the field of view.
+// Adjacent spans stay in their original order, including both sides of thin surfaces.
+export function cameraMesh(pool,index,ranges,material){
+ const a=pool.attributes.position.array,src=index.array
+ const blocks=[]
+ const frustum=new T.Frustum(),pv=new T.Matrix4()
+ const count=src.length
+ const visible=new T.BufferAttribute(new Uint32Array(count),1).setUsage(T.DynamicDrawUsage)
+ const geometry=subset(pool,visible,0,0)
+ const mesh=new T.Mesh(geometry,material)
+ mesh.scale.setScalar(1/3500)
+ mesh.layers.set(2)
+ mesh.frustumCulled=false
+ for(const part of ranges){
+  const end=part.start+part.count
+  for(let i=part.start;i<end;i+=768){
+   const stop=Math.min(end,i+768)
+   let x0=32768,y0=32768,z0=32768,x1=-32768,y1=-32768,z1=-32768
+   for(let j=i;j<stop;j++){
+    const v=3*src[j],x=a[v],y=a[v+1],z=a[v+2]
+    x0=Math.min(x,x0);x1=Math.max(x,x1)
+    y0=Math.min(y,y0);y1=Math.max(y,y1)
+    z0=Math.min(z,z0);z1=Math.max(z,z1)
+   }
+   const box=new T.Box3(new T.Vector3(x0,y0,z0).multiplyScalar(1/3500),new T.Vector3(x1,y1,z1).multiplyScalar(1/3500))
+   blocks.push({i,box:box.expandByScalar(.001),use:false})
+  }
+ }
+ function select(camera){
+  camera.updateMatrixWorld()
+  frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  let changed=false
+  for(const block of blocks){
+   const use=frustum.intersectsBox(block.box)
+   if(block.use!==use){changed=true;block.use=use}
+  }
+  if(!changed)return
+  let size=0,start=-1
+  for(const {i,use} of blocks){
+   if(use){if(start<0)start=i;continue}
+   if(start>=0){
+    visible.array.set(src.subarray(start,i),size)
+    size+=i-start;start=-1
+   }
+  }
+  if(start>=0){
+   visible.array.set(src.subarray(start),size)
+   size+=count-start
+  }
+  visible.clearUpdateRanges()
+  if(size)visible.addUpdateRange(0,size)
+  visible.needsUpdate=true
+  geometry.setDrawRange(0,size)
+ }
+ return {mesh,select}
+}
+
+// Single-sample target for the light profile, with the same ceiling for every frame.
+export function fixedBuffer(renderer){
  const scene=new T.Scene(),cam=new T.Camera(),size=new T.Vector2()
  const mat=new T.ShaderMaterial({
   uniforms:{image:{value:null}},depthTest:false,depthWrite:false,
@@ -102,60 +159,5 @@ export function motionBuffer(renderer){
   renderer.setRenderTarget(null)
   mat.uniforms.image.value=target.texture
   renderer.render(scene,cam)
- }
-}
-
-// On software WebGL, reject triangles outside the viewing cone before sending the index buffer.
-export function motionCulling(geometry,small,components){
- const source=geometry.index,full=source.array
- const coords=geometry.attributes.position.array
- const normal=geometry.attributes.nrm.array
- const count=coords.length/3
- const used=new Uint8Array(count),ids=new Uint32Array(count)
- let n=0
- for(let i=0;i<full.length;i++){
-  const k=full[i]
-  if(!used[k]){used[k]=1;ids[n++]=k}
- }
- const flags=new Uint8Array(count)
- const zones=new Uint8Array(count)
- for(let i=0;i<components.length;i++){
-  const {id}=components[i]
-  const solid=!['floor','roof','east','west','back','partition','facade','bath-skin','lounge-floor-lamp'].includes(id)&&!id.startsWith('ceiling')
-  const code=id.startsWith('wc-')||id==='bath-skin'?1:['floor','roof','east','partition','facade'].includes(id)?0:2
-  const range=small.ranges[i]
-  for(let j=range.start;j<range.start+range.count;j++)zones[full[j]]=code|(solid?0:128)
- }
- const trimmed=new T.BufferAttribute(new Uint32Array(full.length),1).setUsage(T.DynamicDrawUsage)
- return (cam,active)=>{
-  if(!active){
-   geometry.setIndex(source);geometry.setDrawRange(0,full.length)
-   return
-  }
-  cam.updateMatrixWorld()
-  const e=cam.matrixWorldInverse.elements,rad=cam.projectionMatrix.elements
-  const hx=1/rad[0],hy=1/rad[5]
-  const eye=cam.position,px=eye.x*3500,py=eye.y*3500,pz=eye.z*3500
-  const hide=eye.x>6.23&&eye.z<1.2?2:1
-  for(let i=0;i<n;i++){
-   const id=ids[i],k=3*id
-   if((zones[id]&3)===hide){flags[id]=64;continue}
-   const x=coords[k]-px,y=coords[k+1]-py,z=coords[k+2]-pz
-   const s=x*e[0]+y*e[4]+z*e[8],t=x*e[1]+y*e[5]+z*e[9],d=-(x*e[2]+y*e[6]+z*e[10])
-   const w=d*hx+8,h=d*hy+8
-   flags[id]=(s < -w)|((s>w)<<1)|((t < -h)<<2)|((t>h)<<3)|((d<110)<<4)|
-    ((zones[id]<128&&x*normal[4*id]+y*normal[4*id+1]+z*normal[4*id+2]>64000)<<5)
-  }
-  const dst=trimmed.array
-  let size=0
-  for(let i=0;i<full.length;i+=3){
-   const a=full[i],b=full[i+1],c=full[i+2]
-   if(flags[a]&flags[b]&flags[c])continue
-   dst[size++]=a;dst[size++]=b;dst[size++]=c
-  }
-  trimmed.clearUpdateRanges()
-  if(size)trimmed.addUpdateRange(0,size)
-  trimmed.needsUpdate=true
-  geometry.setIndex(trimmed);geometry.setDrawRange(0,size)
  }
 }

@@ -115,7 +115,7 @@ export function reflectRoom(renderer,scene,cam,uniforms){
  const eye=new T.PerspectiveCamera(),matrix=new T.Matrix4()
  const frustum=new T.Frustum(),screen=new T.Box3()
  const targets=new Map()
- const update=(bath,x,y,z,w,h,reuse)=>{
+ const update=(bath,x,y,z,w,h,compact,cache)=>{
   uniforms.reflectionKind.value=0
   const p=cam.position
   if(p.z>=z-.04)return
@@ -124,11 +124,11 @@ export function reflectRoom(renderer,scene,cam,uniforms){
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
   if(!frustum.intersectsBox(screen))return
   let rt=targets.get(bath)
-  if(reuse){
-   if(rt){
-    uniforms.roomReflect.value=rt.texture
-    uniforms.reflectionKind.value=bath?2:1
-   }
+  // The off-axis projection depends on eye position, not where the user looks.
+  const key=[p.x,p.y,p.z,uniforms.night.value,compact].join(',')
+  if(cache&&rt&&rt.eyeKey===key){
+   uniforms.roomReflect.value=rt.texture
+   uniforms.reflectionKind.value=bath?2:1
    return
   }
   if(!rt){
@@ -145,15 +145,16 @@ export function reflectRoom(renderer,scene,cam,uniforms){
   const prev=renderer.getRenderTarget()
   renderer.setRenderTarget(rt)
   renderer.render(scene,eye)
+  rt.eyeKey=cache?key:null
   renderer.setRenderTarget(prev)
   uniforms.roomReflect.value=rt.texture
   uniforms.reflectionKind.value=bath?2:1
  }
- return (enabled,bath,reuse=false)=>{
+ return (enabled,bath,compact=false,cache=false)=>{
   uniforms.reflectionKind.value=0
   if(!enabled)return
   cam.updateMatrixWorld()
-  if(bath)update(true,6.61,1.545,1.0335,.494,.694,reuse)
-  else if(uniforms.tv.value<.5)update(false,uniforms.tvX.value,uniforms.tvY.value,4.542,1.442,.811,reuse)
+  if(bath)update(true,6.61,1.545,1.0335,.494,.694,compact,cache)
+  else if(uniforms.tv.value<.5)update(false,uniforms.tvX.value,uniforms.tvY.value,4.542,1.442,.811,compact,cache)
  }
 }

@@ -12,7 +12,8 @@ export function graphics(api,refresh){
  const desired=new URLSearchParams(location.search).get('render')
  if(desired)preference=desired
  if(!choices.some(([key])=>key===preference))preference='auto'
- let last=0,timer=0,until=0,done,slow=0,average=0,frames=0
+ let done=null
+ const compact=()=>preference==='lite'||(preference==='auto'&&cpu)
  const updateLabel=()=>{
   const b=document.querySelector('#graphics')
   b.title='Графика · '+choices.find(([k])=>k===preference)[1]+' · '+backend
@@ -21,47 +22,25 @@ export function graphics(api,refresh){
   document.body.dataset.device=cpu?'cpu':'webgl'
  }
  updateLabel()
- function moving(t=performance.now(),entering=false){
-  const hold=cpu?(entering?720:300):165
-  until=t+hold
-  if(timer)clearTimeout(timer)
-  timer=setTimeout(()=>{timer=0;until=0;refresh()},hold+20)
- }
- function prepare(t){
+ function prepare(){
   if(!done)return true
   const state=gl.clientWaitSync(done,0,0)
   if(state===gl.TIMEOUT_EXPIRED&&!gl.isContextLost())return false
   gl.deleteSync(done);done=null
   return true
  }
- function draw(orbit,t,waiting=false){
-  const active=waiting||t<until
-  const gap=t-last
-  if(active&&last&&gap>0&&gap<550){
-   average=frames?average*.8+gap*.2:gap
-   if(++frames>4&&average>41)slow=Math.min(slow+1,20)
-   if(average<22)slow=Math.max(slow-1,0)
-  }
-  last=active?t:0
-  const pano=api.shader.uniforms.usePhoto.value===1
-  let limit=0
-  if(active&&preference!=='full'){
-   const lite=preference==='lite'||cpu
-   if(lite)limit=pano?500000:slow>3?116000:195000
-   else if(slow>3||!pano)limit=slow>3?510000:1400000
-  }
-  document.body.toggleAttribute('data-moving',!!limit)
-  api.draw(orbit,limit)
-  if(active||cpu)done=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+ function draw(orbit){
+  api.draw(orbit,compact(),preference==='lite'?380000:600000)
+  done=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
  }
  function panel(container){
   const group=document.createElement('section')
   group.className='graphics'
-  group.innerHTML='<div role="group" aria-label="Детализация при движении">'+choices.map(([id,title])=>'<button data-draw="'+id+'">'+title+'</button>').join('')+'</div><p></p><dl><dt>Отрисовка</dt><dd></dd><dt>Кадр в покое</dt><dd></dd></dl>'
+  group.innerHTML='<div role="group" aria-label="Качество 3D">'+choices.map(([id,title])=>'<button data-draw="'+id+'">'+title+'</button>').join('')+'</div><p></p><dl><dt>Отрисовка</dt><dd></dd><dt>Размер кадра</dt><dd></dd></dl>'
   const descriptions={
-   auto:cpu?'Chrome использует процессор. При движении включается лёгкий режим. После остановки возвращаются все детали.':'При движении детализация подстраивается под скорость устройства. В покое видны все детали.',
-   lite:'Ускоряет повороты и прогулку на слабых устройствах. После остановки возвращаются исходная чёткость, отражения и тени.',
-   full:'Полная детализация даже при движении. На слабом компьютере повороты могут замедляться.'
+   auto:cpu?'Браузер рисует на процессоре. В 3D используется облегчённая модель. Свет и чёткость сохраняются при движении и остановке.':'В 3D видны все детали. При повороте камера отсекает участки за границами кадра. Качество остаётся постоянным.',
+   lite:'Облегчённая модель и фиксированная чёткость для слабых устройств. При остановке свет и детали не меняются.',
+   full:'Полная геометрия и отражения в каждом кадре. На слабых устройствах прогулка может замедлиться.'
   }
   const update=()=>{
    for(const b of group.querySelectorAll('[data-draw]'))b.setAttribute('aria-pressed',String(preference===b.dataset.draw))
@@ -69,7 +48,13 @@ export function graphics(api,refresh){
   }
   const [title,pixels]=group.querySelectorAll('dd')
   title.textContent=backend
-  pixels.textContent=gl.drawingBufferWidth+' × '+gl.drawingBufferHeight
+  function sizeLabel(){
+   const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight
+   const light=compact()&&api.shader.uniforms.usePhoto.value!==1
+   const scale=light?Math.min(1,Math.sqrt((preference==='lite'?380000:600000)/(w*h))):1
+   pixels.textContent=Math.round(w*scale)+' × '+Math.round(h*scale)
+  }
+  sizeLabel()
   if(device){
    const note=document.createElement('small')
    note.textContent=device;group.append(note)
@@ -82,10 +67,10 @@ export function graphics(api,refresh){
   for(const b of group.querySelectorAll('[data-draw]'))b.onclick=()=>{
    preference=b.dataset.draw
    try{localStorage.setItem(storage,preference)}catch{}
-   updateLabel();update()
+   updateLabel();update();sizeLabel();refresh()
   }
   update()
   container.append(group)
  }
- return {moving,prepare,draw,panel,cpu}
+ return {prepare,draw,panel,cpu,compact}
 }

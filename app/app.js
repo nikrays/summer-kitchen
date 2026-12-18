@@ -35,12 +35,12 @@ function refresh(){
 function frame(t){
  queued=false
  if(!api||mode==='plan'||document.hidden||$('#sheets').open)return
- if(!visual.prepare(t)){refresh();return}
+ if(mode==='camera'&&$('#quality').classList.contains('loading-photo'))return
+ if(!visual.prepare()){refresh();return}
  const dt=clamp((t-lastTime)/1000,0,.075)
  lastTime=t
  const key=k=>Number(activeKeys.has(k))
  if(!inspect?.has()&&mode==='walk'&&(travel.some(k=>activeKeys.has(k))||stick[0]||stick[1])){
-  visual.moving(t)
   const f=key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown')-stick[1]
   const r=key('KeyD')-key('KeyA')+stick[0]
   const speed=dt*(key('ShiftLeft')?2.55:1.48)/Math.max(1,Math.hypot(f,r))
@@ -52,8 +52,8 @@ function frame(t){
  if(dirty){
   const again=api.furniture.tick(t)
   if(inspect?.isOrbit()??mode==='orbit')orbit()
-  if(again)visual.moving(t)
-  visual.draw(inspect?.isOrbit()??mode==='orbit',t,$('#quality').classList.contains('loading-photo'))
+  visual.draw(inspect?.isOrbit()??mode==='orbit')
+  finishLoad()
   if(markers)project()
   inspect?.project()
   dirty=false
@@ -82,7 +82,6 @@ function go(next,point){
  if(mode==='plan'){plan.hide();floor.hidden=true}
  ui.classList.remove('clean')
  ui.dataset.mode=mode=next
- if(next==='walk'||next==='orbit')visual.moving(performance.now(),true)
  if(mode!=='camera')quality()
  for(let b of $$('[data-to]'))pressed(b,b.dataset.to===mode)
  if(mode==='plan'){
@@ -164,11 +163,11 @@ async function loadGallery(){
  }catch{}
 }
 function snapshot(){
- if(!api||mode==='plan')return
+ if(!api||mode==='plan'||$('#quality').classList.contains('loading-photo'))return
  const size=[canvas.clientWidth,canvas.clientHeight]
  const scale=clamp(2400/Math.max(...size),1,3)
  api.resize(...size,scale)
- api.draw(mode==='orbit')
+ api.draw(mode==='orbit',visual.compact(),0)
  canvas.toBlob(blob=>{
   if(!blob)return
   const a=document.createElement('a')
@@ -237,7 +236,6 @@ async function fullscreen(){
  }catch{ui.classList.toggle('clean')}
 }
 function rotate(dx,dy){
- visual.moving()
  if(inspect?.isOrbit()??mode==='orbit'){
   angle-=dx*.008;elevation=clamp(elevation+dy*.006,.13,1.537)
  }else{
@@ -248,7 +246,6 @@ function rotate(dx,dy){
  refresh()
 }
 function zoom(r){
- visual.moving()
  if(inspect?.isOrbit()??mode==='orbit')distance=clamp(distance*r,.36,1.72)
  else focal(clamp(cam.fov*r,28,104))
  refresh()
@@ -514,6 +511,12 @@ async function start(){
  interactive=true
  quality()
  setTimeout(()=>$('#inspectHelp').hidden=true,5000)
+ if(mode==='plan')finishLoad()
+}
+let settled=false
+function finishLoad(){
+ if(settled)return
+ settled=true
  $('#load').classList.add('fade')
  setTimeout(()=>$('#load').hidden=true,290)
 }

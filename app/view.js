@@ -1,5 +1,5 @@
 import {assetURL} from './paths.js'
-import {motionCulling,movingIndex,panoramaWindow,motionBuffer,subset} from './motion.js'
+import {cameraMesh,fixedBuffer,movingIndex,panoramaWindow} from './motion.js'
 import {attachFurniture,reflectRoom} from './fixture-layer.js'
 import {extended,guests,prefix} from './navigation.mjs'
 import * as T from '../vendor/three.module.min.js'
@@ -228,22 +228,19 @@ export async function loadView(canvas,room=false){
  const small=room?movingIndex(data,offset+4*ni+780*470*6,components):null
  const furniture=room?attachFurniture(scene,cam,parts,meta,components,shader,flames,small):null
  const windowFor=room?panoramaWindow(scene,pool,shader):null
- const preview=room?motionBuffer(renderer):null
- sky.layers.enable(1)
- let cull
- if(small){
-  const quickFS=fs.slice(0,fs.indexOf('  if(cutRoof>'))+fs.slice(fs.indexOf('  vec3 n=normalize(N)'),fs.indexOf('  if(usePhoto>.5&&'))+
-   fs.slice(fs.indexOf('  if(dot(n,v)<0.)'),fs.indexOf('  float zDist='))+
-   '  c+=vec3(.18,.15,.12)*gloss*fres;\n'+fs.slice(fs.indexOf('  if(channel>7.5&&channel<8.5)'))
-  const quick=new T.ShaderMaterial({side:T.DoubleSide,uniforms,vertexShader:vs,fragmentShader:quickFS})
-  const batch=new T.Mesh(subset(pool,small.index,0,small.index.count),quick)
-  batch.layers.set(2);batch.scale.setScalar(1/3500)
-  cull=motionCulling(batch.geometry,small,components)
-  batch.frustumCulled=false
-  scene.add(batch)
-  sky.layers.enable(2)
-  for(const f of flames)f.layers.enable(2)
+ const fixed=room?fixedBuffer(renderer):null
+ const variants=new Map()
+ function chooseBatch(compact){
+  if(!variants.has(compact)){
+   const batch=cameraMesh(pool,compact?small.index:pool.index,compact?small.ranges:components,shader)
+   scene.add(batch.mesh);variants.set(compact,batch)
+  }
+  for(const [key,b] of variants)b.mesh.visible=key===compact
+  variants.get(compact).select(cam)
  }
+ sky.layers.enable(1)
+ sky.layers.enable(2)
+ for(const f of flames)f.layers.enable(2)
  const reflect=room?reflectRoom(renderer,scene,cam,uniforms):null
  let pending,current
  function setPhoto(key,notify){
@@ -286,16 +283,15 @@ export async function loadView(canvas,room=false){
   }
   image.src=assetURL(key+'.webp')
  }
- function draw(orbit=false,budget=0){
+ function draw(orbit=false,lightweight=false,cap=600000){
   const p=cam.position
   const flat=uniforms.usePhoto.value===1
-  const moving=!!budget&&room
-  const fast=moving&&!flat
-  const merge=fast&&small&&!orbit&&!uniforms.diagram.value&&furniture.canBatch()
-  if(merge)cull(cam,budget<215000)
+  const compact=!!(lightweight&&small)
+  const merge=room&&!flat&&!orbit&&!uniforms.diagram.value&&furniture.canBatch()
+  if(merge)chooseBatch(compact)
+  furniture?.detail(compact)
   cam.layers.set(flat&&room?1:merge?2:0)
   if(flat&&room)windowFor(p,uniforms.tv.value>.5&&!current?.startsWith('bath-'))
-  if(fast&&!merge)furniture.detail(true)
   uniforms.cutRoof.value=Number(orbit)
   sky.visible=!orbit
   if(furniture)furniture.hearth(!flat)
@@ -303,11 +299,10 @@ export async function loadView(canvas,room=false){
   for(let [id,o] of Object.entries(parts))o.visible=!orbit||({
     0:true,1:false,2:p.z>2.35,3:p.x<3.9,4:p.z<2.35,5:p.x>3.9,6:p.x<6.11||p.z>1.32,8:p.z<3.3,9:true
   })[id]
-  reflect?.(!orbit&&!flat&&!uniforms.diagram.value,p.x>6.23&&p.z<1.2,moving)
-  heat.value=matchMedia("(prefers-reduced-motion: reduce)").matches?0:performance.now()/1000
-  if(moving)preview(scene,cam,budget)
+  reflect?.(!orbit&&!flat&&!uniforms.diagram.value,p.x>6.23&&p.z<1.2,compact,merge)
+  heat.value=.65
+  if(compact&&!flat&&cap)fixed(scene,cam,cap)
   else renderer.render(scene,cam)
-  if(fast&&!merge)furniture.detail(false)
  }
  resize();shot(0)
  return {cam,draw,shot,resize,renderer,furniture,scene,setPhoto,parts,shader,tv:v=>uniforms.tv.value=v,night:v=>uniforms.night.value=v}
