@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js'
-import {cameras as main,bathViews} from './view.js?v=91d61f80e679'
+import {cameras as main,bathViews} from './view.js?v=22244791b2e4'
 const cameras=[...main,...bathViews]
 
 const clamp=T.MathUtils.clamp

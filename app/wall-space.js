@@ -1,7 +1,7 @@
-import {assetURL} from './paths.js?v=91d61f80e679'
+import {assetURL} from './paths.js?v=22244791b2e4'
 import * as T from '../vendor/three.module.min.js'
-import {loadView} from './view.js?v=91d61f80e679'
-import {prefix,guests} from './navigation.mjs?v=91d61f80e679'
+import {loadView} from './view.js?v=22244791b2e4'
+import {prefix,guests} from './navigation.mjs?v=22244791b2e4'
 
 const vector=(...xyz)=>new T.Vector3(...xyz)
 const planes={

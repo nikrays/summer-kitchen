@@ -1,4 +1,4 @@
-import {assetURL} from './paths.js?v=91d61f80e679'
+import {assetURL} from './paths.js?v=22244791b2e4'
 const node = (tag, cls, text) => {
   const el = document.createElement(tag)
   if (cls) el.className = cls

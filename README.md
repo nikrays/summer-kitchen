@@ -23,7 +23,11 @@
 
 Смета для ряда 4,8 м на 18 декабря 2026 года содержит 144 позиции. По известным ценам - 1 369 293,17 ₽. Ещё 21 позиция требует расчёта. Для короткой кухни доступны план, сети и раскрой. Цены и количество, введённые на сайте, остаются в браузере. Excel и PDF содержат исходные значения.
 
-[Скачать фотоархив и документы](https://github.com/nikrays/summer-kitchen/releases/tag/v1.0.0) · [Заполнить задание для другого проекта](https://nikrays.github.io/summer-kitchen/?sheet=materials&file=prompt)
+[32 панорамы 360° в 8К, ZIP](https://github.com/nikrays/summer-kitchen/releases/download/v1.1.0/Anapa-360-12.zip) · [75 ранних изображений, ZIP](https://github.com/nikrays/summer-kitchen/releases/download/v1.0.0/Anapa-photos-all.zip) · [7 рендеров 4К, ZIP](https://github.com/nikrays/summer-kitchen/releases/download/v1.0.0/Anapa-4K.zip)
+
+В новой серии на каждую длину гарнитура приходится по семь ракурсов днём и вечером. Ещё четыре панорамы показывают санузел. Размер каждой сферы 8 192 × 4 096 пикселей. В раннем архиве есть предыдущие варианты расстановки.
+
+[Выпуск 1.1 с документами](https://github.com/nikrays/summer-kitchen/releases/tag/v1.1.0) · [Заполнить задание для другого проекта](https://nikrays.github.io/summer-kitchen/?sheet=materials&file=prompt)
 
 Вводные в шаблоне можно редактировать и скачать в TXT. Изменения хранятся до перезагрузки страницы.
 
