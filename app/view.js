@@ -1,5 +1,5 @@
 import {assetURL} from './paths.js'
-import {movingIndex,panoramaWindow,motionBuffer,subset} from './motion.js'
+import {motionCulling,movingIndex,panoramaWindow,motionBuffer,subset} from './motion.js'
 import {attachFurniture,reflectRoom} from './fixture-layer.js'
 import {extended,guests,prefix} from './navigation.mjs'
 import * as T from '../vendor/three.module.min.js'
@@ -230,6 +230,7 @@ export async function loadView(canvas,room=false){
  const windowFor=room?panoramaWindow(scene,pool,shader):null
  const preview=room?motionBuffer(renderer):null
  sky.layers.enable(1)
+ let cull
  if(small){
   const quickFS=fs.slice(0,fs.indexOf('  if(cutRoof>'))+fs.slice(fs.indexOf('  vec3 n=normalize(N)'),fs.indexOf('  if(usePhoto>.5&&'))+
    fs.slice(fs.indexOf('  if(dot(n,v)<0.)'),fs.indexOf('  float zDist='))+
@@ -237,6 +238,7 @@ export async function loadView(canvas,room=false){
   const quick=new T.ShaderMaterial({side:T.DoubleSide,uniforms,vertexShader:vs,fragmentShader:quickFS})
   const batch=new T.Mesh(subset(pool,small.index,0,small.index.count),quick)
   batch.layers.set(2);batch.scale.setScalar(1/3500)
+  cull=motionCulling(batch.geometry,small,components)
   batch.frustumCulled=false
   scene.add(batch)
   sky.layers.enable(2)
@@ -270,6 +272,7 @@ export async function loadView(canvas,room=false){
   const moving=!!budget&&room
   const fast=moving&&!flat
   const merge=fast&&small&&!orbit&&!uniforms.diagram.value&&furniture.canBatch()
+  if(merge)cull(cam,budget<215000)
   cam.layers.set(flat&&room?1:merge?2:0)
   if(flat&&room)windowFor(p,uniforms.tv.value>.5&&!current?.startsWith('bath-'))
   if(fast&&!merge)furniture.detail(true)

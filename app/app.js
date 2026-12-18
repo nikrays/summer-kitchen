@@ -140,7 +140,9 @@ function thumb(i){
  const start=i>=7?'bath-':prefix
  return assetURL(start+'c'+((i>=7?i-7:i)+(isNight?7:0))+'.webp')
 }
+let interactive=false
 function quality(){
+ if(!interactive)return
  const key=viewKey(selected)
  const available=mode==='camera'&&!!gallery[key]
  const use=available&&preferPhoto&&!inspect?.isWire()
@@ -453,12 +455,28 @@ function events(){
  })
 }
 async function start(){
+ const query=new URLSearchParams(location.search)
+ const deferred=[]
+ const run=fn=>api?fn():deferred.push(fn)
+ show=mountSheets({
+  focus:id=>run(()=>inspect.showItem(id)),change:()=>inspect?.fill(),
+  photo:i=>run(()=>photo(i)),net:(...args)=>run(()=>inspect.net(...args)),
+  refresh:()=>{if(api)refresh()},getMode:()=>mode
+ })
+ const sheet=query.get('sheet')
+ if(['order','services','cutting','gallery','materials'].includes(sheet)){
+  // A direct document link should not download the room, the garden or an 8K panorama.
+  const closed=new Promise(done=>$('#sheets').addEventListener('close',done,{once:true}))
+  show(sheet,query)
+  $('#load').hidden=true
+  await closed
+  $('#load').hidden=false
+ }
+ isNight=query.get('light')==='1'
  ;[api]=await Promise.all([loadView(canvas,true),loadGallery()]);cam=api.cam
  visual=graphics(api,refresh)
- show=mountSheets({focus:id=>inspect.showItem(id),change:()=>inspect.fill(),refresh,photo,net:(...args)=>inspect.net(...args),getMode:()=>mode})
  inspect=explore(api,{refresh,release,hideLabels:()=>{labels(false);$('#inspectHelp').hidden=true},inside,mode:()=>mode,shot:()=>selected,quality,show,photo})
  events()
- const query=new URLSearchParams(location.search)
  photo(clamp(parseInt(query.get('shot'))||0,0,cameras.length-1))
  if(query.get('light')==='1')light(true)
  if(query.get('tv')==='1')$('#tv').click()
@@ -487,7 +505,9 @@ async function start(){
   inspect.net(query.get('wall')||'kitchen',query.get('point'),null,query.get('context')!=='orbit',query.get('system'))
  }
  if(query.has('item'))inspect.showItem(query.get('item'))
- if(['order','services','cutting','gallery','materials'].includes(query.get('sheet')))show(query.get('sheet'),query)
+ for(const action of deferred)action()
+ interactive=true
+ quality()
  setTimeout(()=>$('#inspectHelp').hidden=true,5000)
  $('#load').classList.add('fade')
  setTimeout(()=>$('#load').hidden=true,290)

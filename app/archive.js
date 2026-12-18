@@ -58,6 +58,9 @@ export function archives(root,book,signal){
  },{signal})
  for(let b of root.querySelectorAll('#zipMenu [data-zip]')){
   const archive=book.downloads[b.dataset.zip]
+  b.hidden=!archive
+  if(!archive)continue
+  if(b.dataset.zip==='tour')b.querySelector('small').textContent=archive.parts.length+' видов · '+Math.round(archive.bytes/1e6)+' МБ'
   b.onclick=async()=>{
    open(false)
    stop()
@@ -68,7 +71,7 @@ export function archives(root,book,signal){
    const progress=n=>text.textContent='Собираем ZIP · '+n+'%'
    progress(0)
    try{
-    const blob=await pack(archive,book.pictures,current,progress)
+    const blob=await pack(archive,archive.pictures||book.pictures,current,progress)
     if(current.aborted)return
     const a=document.createElement('a')
     const url=URL.createObjectURL(blob)

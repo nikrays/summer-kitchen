@@ -49,6 +49,7 @@ function chairs(offset) {
 function passages(offset) {
   return dimension(xr+520+offset,2120,6380-xr-offset,false,true)
     +dimension(row.at(-1),4020,900-offset,true,true)
+    +dimension(row.at(-1)+240,1244-offset,5810-row.at(-1)-240,false,true,'kp-bench')
     +dimension(2080,1120-offset,1120-offset,true,true)
     +dimension(960,2120,xl-1480-offset,false,true)
 }
@@ -267,7 +268,7 @@ export function initPlan(container, onWalk) {
     get('#kp-gaps').innerHTML = passages(d)
     get('#chair-distance').textContent = mm(d)+' мм'
     offset.setAttribute('aria-valuetext',mm(d)+' мм')
-    get('#chair-gaps').textContent = 'До столешницы '+mm(900-d)+' мм · до витража '+mm(1120-d)+' мм · до мангала '+mm(6380-xr-d)+' мм'
+    get('#chair-gaps').textContent = 'Кухня, диван и мангал '+mm(900-d)+' мм · до витража '+mm(1120-d)+' мм · сбоку до обувницы '+mm(5810-row.at(-1)-240)+' мм'
   }
   offset.oninput=seating
   function toggleTools() {

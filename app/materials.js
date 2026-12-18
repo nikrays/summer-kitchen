@@ -1,4 +1,5 @@
 import {assetURL} from './paths.js'
+let projectText
 const files={excel:'Anapa.xlsx',guide:'Anapa.pdf',long:'Services.pdf',short:'Services38.pdf',prompt:'Master-prompt.txt'}
 
 export async function mountMaterials(root,args,events={}){
@@ -54,9 +55,9 @@ export async function mountMaterials(root,args,events={}){
     if(!file.ok)throw Error(file.status)
     const text=await file.text()
     if(signal.aborted)return
-    panel.innerHTML='<article class="doc-template"><div><h2>Следующий проект</h2><button>Скопировать</button></div><p>Заполните вводные и приложите текст к чертежам, фотографиям и примерам интерьера.</p><textarea aria-label="Мастер-промпт" spellcheck="false"></textarea></article>'
+    panel.innerHTML='<article class="doc-template"><div><h2>Следующий проект</h2><button>Скопировать</button></div><p>Заполните вводные здесь, скачайте TXT и приложите его к планам и фото. Правки хранятся до перезагрузки страницы.</p><textarea aria-label="Мастер-промпт" spellcheck="false"></textarea></article>'
     const input=panel.querySelector('textarea'),copy=panel.querySelector('button')
-    input.value=text
+    input.value=projectText??text
     copy.onclick=async()=>{
      try{
       await navigator.clipboard.writeText(input.value)
@@ -68,10 +69,12 @@ export async function mountMaterials(root,args,events={}){
      setTimeout(()=>{if(!signal.aborted)copy.textContent='Скопировать'},2500)
     }
     input.oninput=()=>{
+     projectText=input.value
      download.href=URL.createObjectURL(new Blob([input.value],{type:'text/plain;charset=utf-8'}))
      if(input.dataset.object)URL.revokeObjectURL(input.dataset.object)
      input.dataset.object=download.href
     }
+    if(projectText!=null)input.oninput()
     signal.addEventListener('abort',()=>{if(input.dataset.object)URL.revokeObjectURL(input.dataset.object)},{once:true})
    }else if(key==='excel'){
     const {mountBook}=await import('./workbook.js')
