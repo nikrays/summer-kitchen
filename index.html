@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#201f1c">
+<title>Летняя кухня · 3D-прогулка</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="plan.css">
+<link rel="stylesheet" href="inspect.css">
+</head>
+<body data-mode="camera">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 6.8h4L8.8 4h6.4L17 6.8h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="walk" viewBox="0 0 24 24"><circle cx="14" cy="3.2" r="1.8"/><path d="m5 12 1.5-3.5 5-2.2 3 4.4 4.5 1.8M12 7l-2.2 7 4.7 3 1.5 5M10.5 12.5 8 18l-4 3"/></symbol>
+<symbol id="plan" viewBox="0 0 24 24"><path d="M10 21H3V3h18v18h-6M3 13h6m6 0h6m-6 0V3"/></symbol>
+<symbol id="orbit" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.5A9.3 9.3 0 0 1 9.6 3.1a9.1 9.1 0 1 0 11.2 11.4Z"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m13 5v-5h5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M19 10c0 4.7-7 12-7 12s-7-7.3-7-12a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-2.5-2 2.4-2.4a4.6 4.6 0 1 1 6.5 6.5L19 13.5M11.5 17 9 19.5A4.6 4.6 0 0 1 2.5 13L5 10.5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.4 9a9 9 0 1 1 .5 8"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+</svg>
+<main>
+<canvas id="view" tabindex="0" aria-label="Интерактивный интерьер. Тяните мышью для обзора."></canvas>
+<div id="shade"></div>
+<header>
+<div class="identity"><img src="mark.svg" alt=""><div><h1>Летняя кухня</h1><p title="Площадь общей комнаты без санузла и перегородок">34,43 м² <i></i> <span class="capacity" aria-label="Мест за столом"><button data-seats="8" title="Стол на 8 мест">8</button><button data-seats="12" title="Разложить стол на 12 мест">12</button> мест</span></p></div></div>
+<div class="length glass" role="group" aria-label="Длина гарнитура"><span>Гарнитур</span><button data-length="48">4,8 м</button><button data-length="38">3,8 м</button></div>
+<div class="tools">
+<a class="glass price-link" id="showOrder" href="order.html" title="Смета и магазины" aria-label="Открыть смету"><svg viewBox="0 0 24 24"><path d="M5 3h14v19l-3.5-2.5L12 22l-3.5-2.5L5 22zM9 8h6m-6 4h6m-6 4h3"/></svg><span>Смета</span></a>
+<div class="glass" id="light" aria-label="Освещение">
+<button id="day" aria-label="День" title="Дневной свет" aria-pressed="true"><svg><use href="#sun"/></svg><span>День</span></button>
+<button id="night" aria-label="Вечер" title="Вечерний свет" aria-pressed="false"><svg><use href="#moon"/></svg><span>Вечер</span></button>
+</div>
+<button class="glass circle" id="details" aria-label="О проекте и размерах" title="О проекте и размерах"><svg><use href="#info"/></svg></button>
+<button class="glass circle" id="full" aria-label="Во весь экран" title="Во весь экран"><svg><use href="#expand"/></svg></button>
+</div>
+</header>
+<div id="floorplan" hidden></div>
+<div id="points"></div>
+<div id="wire" hidden><svg aria-hidden="true"></svg><div></div></div>
+<aside id="inspect" aria-labelledby="dockTitle" hidden>
+ <div class="dock-head">
+  <b id="dockTitle"></b>
+  <button id="shareView" title="Ссылка на этот вид" aria-label="Скопировать ссылку на выбранный предмет или точку"><svg><use href="#link"/></svg></button>
+  <button id="drawerExpand" aria-expanded="false" aria-controls="inspectBody">Подробнее</button>
+  <button id="dockClose" title="Закрыть · Esc" aria-label="Закрыть панель"><svg><use href="#close"/></svg></button>
+ </div>
+ <div id="inspectBody"></div>
+</aside>
+<div class="glass" id="sceneNote" hidden role="status"></div>
+<button class="glass" id="inspectHelp" aria-label="Как осмотреть предметы"><svg><use href="#pin"/></svg>Выберите предмет в комнате</button>
+<button id="exitBath" class="glass" hidden>← В кухню</button>
+<div id="reticle"></div>
+<div id="joystick"><b></b></div>
+<div id="quality" class="glass" hidden>
+<button aria-label="Панорама 360° с трассировкой лучей" title="Панорама с трассировкой лучей" id="pano" aria-pressed="true">Фото 360°</button>
+<button aria-label="Обычная 3D-графика" title="Интерактивная графика" id="realtime" aria-pressed="false">3D</button>
+</div>
+<div id="side">
+<button id="saveShot" class="circle glass" title="Сохранить кадр без панелей" aria-label="Сохранить кадр"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+<button class="circle glass" id="bath" aria-label="В санузел" title="Перейти в санузел · B"><svg viewBox="0 0 24 24"><path d="M4 21h16M6 20V3h12v17M6 3l8 2v16l-8-1m5-7v-2"/></svg></button>
+<button id="labels" class="circle glass" aria-pressed="false" title="Размеры зон" aria-label="Размеры зон"><svg><use href="#pin"/></svg></button>
+<button id="tv" class="circle glass" title="Включить ТВ · T" aria-pressed="false" aria-label="Телевизор"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg></button>
+<button id="resetView" class="circle glass" title="Вернуть исходный вид" aria-label="Вернуть исходный вид"><svg><use href="#reset"/></svg></button>
+<button id="hide" class="circle glass" title="Скрыть интерфейс · H" aria-label="Скрыть интерфейс"><svg><use href="#eye"/></svg></button>
+</div>
+<button id="show" class="glass circle" aria-label="Показать интерфейс"><svg><use href="#eye"/></svg></button>
+<div id="bottom">
+<div id="hint"></div>
+<div id="shots" role="group" aria-label="Выбрать камеру"></div>
+<nav class="glass" aria-label="Режимы просмотра">
+<button data-to="camera" aria-pressed="true"><svg><use href="#camera"/></svg>Камеры</button>
+<button data-to="walk" aria-pressed="false"><svg><use href="#walk"/></svg>Прогулка</button>
+<button data-to="plan" aria-pressed="false"><svg><use href="#plan"/></svg>План 2D</button>
+<button data-to="orbit" aria-pressed="false"><svg><use href="#orbit"/></svg>Модель 3D</button>
+<button aria-pressed="false" id="services" title="Коммуникации и развёртки стен" aria-label="Коммуникации"><svg viewBox="0 0 24 24"><path d="M9 2v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v2a3 3 0 0 0 3 3h5"/></svg><span>Коммуникации</span><span>Сети</span></button>
+</nav>
+</div>
+<dialog id="sheets" aria-label="Материалы проекта">
+<div id="sheetContent"></div>
+<button id="closeSheets" type="button" aria-label="Вернуться в интерьер"><svg><use href="#close"/></svg></button>
+</dialog>
+<dialog id="panel" aria-labelledby="heading">
+<button id="dismiss" class="circle" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+<div id="copy"></div>
+</dialog>
+<div id="load"><div class="loading"><img src="mark.svg" alt=""><span>Собираем интерьер</span><div></div></div></div>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
