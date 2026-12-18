@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js'
-import {kinds,paths,points,positions,cables} from './service-data.js?v=22244791b2e4'
+import {kinds,paths,points,positions,cables} from './service-data.js?v=a4ed7b89d59d'
 
 const V=(x,y,z)=>new T.Vector3(x,y,z)
 const up=V(0,1,0)

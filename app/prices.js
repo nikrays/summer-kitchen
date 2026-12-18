@@ -75,13 +75,26 @@ export function priceRows(items, guests, args, edits = readEdits()) {
   return rows
 }
 
+export function isEstimated(row) {
+  return !!row.estimated && row.qty > 0 && row.price != null && row.price === row.originalPrice
+}
+
 export function priceSummary(rows) {
-  let cents = 0, missing = 0
+  let cents = 0, missing = 0, estimates = 0, estimatedCents = 0
   for (const row of rows) {
     if (row.total == null) missing++
-    else cents += Math.round(row.total * 100)
+    else {
+      const line = Math.round(row.total * 100)
+      cents += line
+      if (isEstimated(row)) {
+        estimates++
+        estimatedCents += line
+      }
+    }
   }
-  return {total:rows.length === missing ? null : cents / 100, missing, count:rows.length}
+  return {total:rows.length === missing ? null : cents / 100, missing, count:rows.length,
+    estimates, estimatedTotal:estimatedCents / 100,
+    withReserve:missing || !rows.length ? null : (cents + Math.round(cents / 10)) / 100}
 }
 
 const targets = [

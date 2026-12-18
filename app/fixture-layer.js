@@ -1,4 +1,4 @@
-import {subset} from './motion.js?v=22244791b2e4'
+import {subset} from './motion.js?v=a4ed7b89d59d'
 import * as T from '../vendor/three.module.min.js'
 
 const v=()=>new T.Vector3()

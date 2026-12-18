@@ -51,7 +51,11 @@
 .book .bk-title{font:normal 29px/1.2 Georgia,serif;letter-spacing:-.02em;padding-top:15px}
 .book .bk-sheet{font-size:13px;color:var(--bk-green);font-weight:600}
 .book .bk-date{font-size:13px;color:var(--bk-muted)}
-.book .bk-date span+span{margin-left:8px}
+.book .bk-date{display:flex;align-items:baseline;gap:3px 8px;flex-wrap:wrap}
+.book .bk-date span:nth-last-child(2){margin-left:12px}
+.book .bk-date span:nth-last-child(-n+2){font-size:15px;font-weight:600;color:var(--bk-green)}
+.book .bk-date span:last-child::after{content:" ₽"}
+@media(max-width:565px){.book .bk-date span:nth-last-child(2){margin-left:0}.book .bk-date{display:grid;grid-template-columns:max-content 1fr}}
 .book .bk-note{color:#54594c;font-size:13px}
 .book .bk-section{font:normal 21px/1.2 Georgia,serif;padding-top:14px;padding-bottom:6px}
 .book .bk-grid table{border-spacing:0;border-collapse:separate;table-layout:fixed;width:100%;margin-top:10px;font-size:13px;line-height:1.36}
@@ -93,3 +97,5 @@
   .book .bk-title{font-size:23px;padding-top:11px}
   .book .bk-hint{padding:6px 10px;font-size:11px}
 }
+
+.bk-row td.bk-estimated{color:#854012;background:#fbead8;font-weight:650}

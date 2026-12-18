@@ -1,7 +1,7 @@
-import {assetURL} from './paths.js?v=22244791b2e4'
-import {extended,guests,clamp} from './navigation.mjs?v=22244791b2e4'
-import {elevation} from './elevations.js?v=22244791b2e4'
-import {widths,height,walls,origin,kinds,points,paths,find,mm,help,topics,sourceList,pieceFor,routing,positions,cables,code,wallDocument} from './service-data.js?v=22244791b2e4'
+import {assetURL} from './paths.js?v=a4ed7b89d59d'
+import {extended,guests,clamp} from './navigation.mjs?v=a4ed7b89d59d'
+import {elevation} from './elevations.js?v=a4ed7b89d59d'
+import {widths,height,walls,origin,kinds,points,paths,find,mm,help,topics,sourceList,pieceFor,routing,positions,cables,code,wallDocument} from './service-data.js?v=a4ed7b89d59d'
 export function mountServices(root,args,events={}){
 const embedded=root!==document
 const $=s=>root.querySelector(s)
@@ -321,7 +321,7 @@ function init(){
  observer.observe(studio)
  events.signal?.addEventListener('abort',()=>{observer.disconnect();cancelAnimationFrame(request);clearTimeout(alertTimer);view?.dispose()},{once:true})
  setWall(wall,current)
- import('./wall-space.js?v=22244791b2e4').then(m=>m.wallSpace(canvas)).then(api=>{
+ import('./wall-space.js?v=a4ed7b89d59d').then(m=>m.wallSpace(canvas)).then(api=>{
   if(events.signal?.aborted){api.dispose();return}
   view=api
   view.setWall(wall,widths[wall],height(wall));view.hide(away,true)

@@ -45,9 +45,16 @@
 .order-root h2{font-size:27px}
 .order-root .meta{font-size:14px;color:var(--muted);margin:9px 0 4px}
 .order-root .configuration{font-size:15px}
-.order-root .budget{min-width:280px;text-align:right}
+.order-root #basis{display:inline-block;margin-top:8px;color:var(--accent);font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.order-root #basis:hover{text-decoration-thickness:2px}
+.order-root .budget{min-width:280px;text-align:right;flex-shrink:0;max-width:100%}
 .order-root .budget strong{display:block;color:var(--accent);font:normal 40px/1.27 Georgia,serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .order-root .budget p{font-size:14px;color:var(--warn)}
+.order-root #caption{font-size:13px;font-weight:600;letter-spacing:.02em}
+.order-root #reserve{color:var(--muted);font-variant-numeric:tabular-nums}
+.order-root #estimateLink{margin-top:6px;min-height:35px;padding-inline:11px;gap:9px;background:#f7eddb;color:#77431e;border-color:#dec7a9;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+.order-root #estimateLink::after{content:"↓";font-size:16px}
+.order-root #estimateLink:hover{background:#f1e0c4}
 .order-root .warning{padding:13px 17px;border-radius:10px;background:#f5e9cf;color:#71431f;margin-bottom:14px}
 .order-root .photos{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:20px 0 15px}
 .order-root .photos button{
@@ -136,6 +143,9 @@
 .order-root td input.custom{border-color:#477864;background:#edf7ec}
 .order-root td:last-child{text-align:right;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
 .order-root td output.open{color:var(--warn);font-weight:400;font-size:14px}
+.order-root td .price-note{color:var(--accent);font-size:12px;font-weight:600}
+.order-root .estimate :is(.price-note,output){color:var(--warn)}
+.order-root .estimate input[data-field=price]{border-color:#c9a679;background:#fff9ee}
 .order-root .pick{gap:6px;margin-top:12px;font-weight:400;justify-content:flex-end;cursor:pointer}
 .order-root tr:hover{background:#f2eee5}
 .order-root tr:has(.pick input:checked){background:#edf4e8}
@@ -170,6 +180,7 @@
 @container order (max-width:660px){
  .order-root .intro{align-items:start;flex-direction:column;gap:12px;margin:20px 0 14px}
  .order-root .budget{text-align:left;min-width:0}
+ .order-root #estimateLink{min-height:42px;max-width:100%}
  .order-root .budget span,.order-root .budget p{font-size:13px}
  .order-root h1{font-size:34px}
  .order-root h2{font-size:24px}
@@ -194,6 +205,8 @@
 @container order (max-width:405px){
  .order-root .actions a{padding:0 5px;min-height:35px;font-size:11px}
  .order-root h1{font-size:30px}
+ .order-root #estimateLink{font-size:12px;padding:5px 8px;gap:5px}
+ .order-root .filter .check{font-size:13px}
  .order-root td{padding-inline:3px}
  .order-root td input[type=number]{padding:5px}
  .order-root td:last-child{font-size:14px}
@@ -202,10 +215,12 @@
 @media print{
  .order-root{container-type:normal;background:white;font-size:10pt;overflow:visible}
  .order-root main{width:100%;padding:0}
- .order-root :is(header,.filter,footer,#status,#draft,.request,.edit,.photos,details,.variants,.pick,td button){display:none}
+ .order-root :is(header,.filter,footer,#basis,#status,#draft,.request,.edit,.photos,details,.variants,.pick,td button){display:none}
  .order-root .intro{margin:0 0 6mm}
  .order-root h1{font-size:24pt}
  .order-root .budget strong{font-size:20pt}
+ .order-root #estimateLink{border:none;padding:0;min-height:0;margin-top:3px;background:none}
+ .order-root #estimateLink::after{display:none}
  .order-root thead{position:static}
  .order-root tr{break-inside:avoid}
  .order-root :is(th,td){padding:2.6mm 2mm;font-size:9pt}

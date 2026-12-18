@@ -1,6 +1,6 @@
-import {assetURL} from './paths.js?v=22244791b2e4'
+import {assetURL} from './paths.js?v=a4ed7b89d59d'
 let projectText
-const files={excel:'Anapa.xlsx',guide:'Anapa.pdf',long:'Services.pdf',short:'Services38.pdf',prompt:'Master-prompt.txt'}
+const files={excel:'Anapa.xlsx',guide:'Anapa.pdf',budget:'Anapa-budget-21.pdf',long:'Services.pdf',short:'Services38.pdf',prompt:'Master-prompt.txt'}
 
 export async function mountMaterials(root,args,events={}){
  const $=s=>root.querySelector(s)
@@ -77,10 +77,10 @@ export async function mountMaterials(root,args,events={}){
     if(projectText!=null)input.oninput()
     signal.addEventListener('abort',()=>{if(input.dataset.object)URL.revokeObjectURL(input.dataset.object)},{once:true})
    }else if(key==='excel'){
-    const {mountBook}=await import('./workbook.js?v=22244791b2e4')
+    const {mountBook}=await import('./workbook.js?v=a4ed7b89d59d')
     if(!signal.aborted)await mountBook(panel,signal)
    }else{
-    const {mountPDF}=await import('./pdf-reader.js?v=22244791b2e4')
+    const {mountPDF}=await import('./pdf-reader.js?v=a4ed7b89d59d')
     if(!signal.aborted)await mountPDF(panel,filename,signal)
    }
    if(signal.aborted)return

@@ -1,4 +1,4 @@
-const files = { 'Anapa.pdf':'anapa', 'Services.pdf':'services', 'Services38.pdf':'services38' }
+const files = { 'Anapa.pdf':'anapa', 'Anapa-budget-21.pdf':'anapa-budget-21', 'Services.pdf':'services', 'Services38.pdf':'services38' }
 const icons = {
   prev:'M15 5l-7 7 7 7',
   next:'M9 5l7 7-7 7',
@@ -81,7 +81,7 @@ export async function mountPDF(root, filename, signal) {
   let data
   try {
     if (!Object.hasOwn(files,filename)) throw Error('Документ не найден')
-    const response = await fetch(new URL('../data/previews/doc-'+id+'.json',import.meta.url),{signal:life.signal,cache:'no-cache'})
+    const response = await fetch(new URL('../data/previews/doc-'+id+'.json?v=a4ed7b89d59d',import.meta.url),{signal:life.signal,cache:'no-cache'})
     if (!response.ok) throw Error('Нет индекса')
     data = await response.json()
     if (!data?.pages?.length || data.file!==filename) throw Error('Нет страниц')

@@ -26,7 +26,7 @@ body.materials-root{height:100dvh}
 .doc-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#50483e;background:#f5f2ec;flex-wrap:wrap;align-content:center}
 .doc-note button{text-decoration:underline;padding:4px;color:#734826}
 .materials-root :focus-visible{outline:3px solid #c58648;outline-offset:-3px}
-@media(max-width:1020px),(max-height:520px){
+@media(max-width:1170px),(max-height:520px){
  .doc-bar{padding:9px 12px;gap:8px}
  .doc-bar h1{font-size:23px}
  .doc-bar #docHome{margin:0}

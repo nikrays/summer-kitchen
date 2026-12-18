@@ -1,7 +1,7 @@
-import {extended} from './navigation.mjs?v=22244791b2e4'
-import {electric} from './electric.js?v=22244791b2e4'
-import {water} from './water.js?v=22244791b2e4'
-import {elevation} from './elevations.js?v=22244791b2e4'
+import {extended} from './navigation.mjs?v=a4ed7b89d59d'
+import {electric} from './electric.js?v=a4ed7b89d59d'
+import {water} from './water.js?v=a4ed7b89d59d'
+import {elevation} from './elevations.js?v=a4ed7b89d59d'
 export const widths={kitchen:7800,grill:3380,lounge:4700,glass:6110,entry:1320,wc:1570,ceiling:7800}
 export const height=wall=>wall==='ceiling'?4700:2800
 export const walls={kitchen:'Кухня и ТВ',grill:'Очаг',lounge:'Диван',glass:'Витраж',entry:'Прихожая',wc:'Санузел',ceiling:'Потолок'}

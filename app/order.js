@@ -1,5 +1,5 @@
-import {assetURL} from './paths.js?v=22244791b2e4'
-import { readEdits, saveEdits, setPriceEdit, priceRows, priceSummary, sceneTarget } from './prices.js?v=22244791b2e4'
+import {assetURL} from './paths.js?v=a4ed7b89d59d'
+import { readEdits, saveEdits, setPriceEdit, priceRows, priceSummary, isEstimated, sceneTarget } from './prices.js?v=a4ed7b89d59d'
 
 const format = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3})
 const money = value => value == null ? 'По запросу' : format.format(value) + ' ₽'
@@ -53,6 +53,9 @@ function renderLine(row, canFocus, checked) {
     node.append(field)
   }
   qty.append(element('small',row.unit))
+  const note = element('small')
+  note.className = 'price-note'
+  price.append(note)
   const output = element('output')
   const pick = element('input')
   pick.type = 'checkbox'
@@ -69,7 +72,12 @@ function renderLine(row, canFocus, checked) {
 
 function updateLine(tr,row) {
   const output = tr.querySelector('output')
-  output.textContent = row.total == null ? 'По запросу' : format.format(row.total)
+  const estimate = isEstimated(row)
+  tr.classList.toggle('estimate', estimate)
+  const note = tr.querySelector('.price-note')
+  note.textContent = estimate ? 'Ориентир' : row.price == null || !row.qty || row.price === row.originalPrice ? '' : 'Своя цена'
+  note.hidden = !note.textContent
+  output.textContent = row.total == null ? 'По запросу' : (estimate ? '≈ ' : '') + format.format(row.total)
   output.classList.toggle('open',row.total == null)
   tr.querySelector('.pick input').disabled = row.qty === 0
   tr.classList.toggle('excluded',row.qty === 0)
@@ -99,6 +107,7 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
   const home = $('.home')
   const orders = $('#orders'), status = $('#status'), draft = $('#draft')
   const zone = $('#zone'), seller = $('#seller'), search = $('#search'), unknown = $('#unknown'), body = $('#rows')
+  const estimated = $('#estimated'), estimateLink = $('#estimateLink')
   const seats = '12'
   const kitchen = params.get('kitchen') === '38' ? '38' : '48'
   let decor = params.get('decor')?.toUpperCase() === 'H3710' ? 'H3710' : 'H1714'
@@ -121,6 +130,13 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
     events.show('cutting',new URLSearchParams(params))
   })
   $('#cutting').href = fullURL('cutting.html')
+  const basis = $('#basis')
+  basis.href = url('materials.html').href + '?file=budget&kitchen=' + kitchen
+  if (embedded && events.show) on(basis,'click',event=>{
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return
+    event.preventDefault()
+    events.show('materials',{file:'budget',kitchen})
+  })
   if (!embedded) on($('#print'),'click',event=>{ event.preventDefault(); window.print() })
   try {
     records=await getData('items.json',signal)
@@ -145,7 +161,7 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
     if (names.includes(selected)) node.value = selected
   }
   function applyParams() {
-    for (const [k,v] of Object.entries({zone:zone.value,seller:seller.value,q:search.value.trim(),unknown:unknown.checked?'1':'',group})) {
+    for (const [k,v] of Object.entries({zone:zone.value,seller:seller.value,q:search.value.trim(),unknown:unknown.checked?'1':'',estimated:estimated.checked?'1':'',group})) {
       if (v) params.set(k,v)
       else params.delete(k)
     }
@@ -181,9 +197,16 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
   }
   function summary() {
     const stats = priceSummary(all)
-    $('#caption').textContent = stats.missing ? 'По известным ценам' : 'Итого по смете'
+    $('#caption').textContent = stats.missing ? 'По заполненным строкам' : 'Итого под ключ'
     $('#total').textContent = amount(stats)
-    $('#missing').textContent = stats.missing ? 'Без цены '+stats.missing+' из '+stats.count : 'С учётом введённых цен'
+    $('#missing').hidden = !stats.missing
+    $('#missing').textContent = 'Без цены ' + stats.missing + ' из ' + stats.count
+    $('#reserve').hidden = stats.withReserve == null
+    $('#reserve').textContent = 'С запасом 10% · ' + money(stats.withReserve)
+    unknown.parentElement.hidden = !stats.missing && !unknown.checked
+    estimateLink.hidden = !stats.estimates
+    estimateLink.textContent = 'Ориентировочно · ' + stats.estimates + ' из ' + stats.count + ' · ' + money(stats.estimatedTotal)
+    estimateLink.setAttribute('aria-label','Показать все ориентировочные цены. ' + estimateLink.textContent)
     $('#configuration').textContent = 'Расчёт для ряда 4,8 м · '+seats+' мест · EGGER '+
       (decor==='H1714'?'H1714 ST19, Орех Линкольн':'H3710 ST12, Орех Карини натуральный')
     const cabinet = totals('furniture'), kitchenSum = totals('kitchen')
@@ -205,14 +228,14 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
       const item = totals(key)
       const line = [...$('#breakdown').children].find(child=>child.dataset.group===key)
       line.querySelector('output').textContent = amount(item)
-      line.querySelector('small').textContent = item.missing ? 'Без цены '+item.missing : ''
+      line.querySelector('small').textContent = item.missing ? 'Без цены '+item.missing : item.estimates ? '≈ '+item.estimates+' поз.' : ''
       line.setAttribute('aria-pressed',String(key===group))
     }
     if (seats==='12') {
       const extra = totals('guests')
       $('#guest').textContent = 'Столовая на 12 мест · '+amount(extra)+(extra.missing?' · уточнить '+extra.missing:'')
     }
-    const filters = [nameOf(group),zone.value,seller.value,unknown.checked?'Без цены':''].filter(Boolean)
+    const filters = [nameOf(group),zone.value,seller.value,estimated.checked?'Ориентировочные цены':'',unknown.checked?'Без цены':''].filter(Boolean)
     $('#part').textContent = filters.join(' · ') || (search.value.trim() ? 'Результаты поиска' : 'Все позиции')
     $('#none').hidden = !!filtered.length
     $('#restore').disabled = !Object.keys(edits).length
@@ -221,6 +244,7 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
   function filter() {
     const words = textMatch(search.value).split(' ').filter(Boolean)
     filtered = all.filter(row=>{
+      if (estimated.checked && !isEstimated(row)) return false
       if (!matchesGroup(row,group) || (zone.value && row.zone!==zone.value) ||
           (seller.value && row.seller!==seller.value) || (unknown.checked && row.total!=null)) return false
       if (!words.length) return true
@@ -237,11 +261,12 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
     resetMessage()
     summary()
   }
-  function choose(next='',section='') {
+  function choose(next='',section='',onlyEstimates=false) {
     group = next
     zone.value = section
     seller.value = search.value = ''
     unknown.checked = false
+    estimated.checked = onlyEstimates
     picked.clear()
     filter()
   }
@@ -275,7 +300,13 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
   on($('#guest'),'click',()=>choose(group==='guests'?'':'guests'))
   on(zone,'change',()=>{ group='';filter() })
   on(seller,'change',filter)
-  on(unknown,'change',filter)
+  on(unknown,'change',()=>{ if (unknown.checked) estimated.checked=false; filter() })
+  on(estimated,'change',()=>{ if (estimated.checked) unknown.checked=false; filter() })
+  on(estimateLink,'click',()=>{
+    choose('','',true)
+    estimated.focus({preventScroll:true})
+    $('.filter').scrollIntoView({block:'start'})
+  })
   on(search,'input',filter)
   on($('#clear'),'click',()=>choose())
   on($('#unpick'),'click',()=>{picked.clear();filter()})
@@ -314,7 +345,7 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
     const row = index.get(field.closest('tr').dataset.key)
     if (!field.validity.valid) status.textContent = 'Значение не принято. Укажите неотрицательное число, для цены допустимы копейки.'
     field.value = row[field.dataset.field] ?? ''
-    if (unknown.checked && row.total!=null) filter()
+    if ((unknown.checked && row.total!=null) || (estimated.checked && !isEstimated(row))) filter()
   })
   on($('#restore'),'click',()=>{
     if (!confirm('Вернуть исходные цены и количество для всех разделов, обоих декоров и столовой?')) return
@@ -345,7 +376,8 @@ export async function mountOrder(root, args = new URLSearchParams(), events = {}
   menu(zone,'zone',params.get('zone'))
   menu(seller,'seller',params.get('seller'))
   search.value = params.get('q') || ''
-  unknown.checked = params.get('unknown')==='1'
+  estimated.checked = params.get('estimated')==='1'
+  unknown.checked = !estimated.checked && params.get('unknown')==='1'
   const print = params.get('print')==='1'
   params.delete('print')
   orders.hidden = false

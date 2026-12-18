@@ -1,11 +1,11 @@
-import {assetURL} from './paths.js?v=22244791b2e4'
+import {assetURL} from './paths.js?v=a4ed7b89d59d'
 import {Vector3} from '../vendor/three.module.min.js'
-import {extended,guests,clamp} from './navigation.mjs?v=22244791b2e4'
-import {objects,partAt} from './objects.js?v=22244791b2e4'
-import {priceRows} from './prices.js?v=22244791b2e4'
-import {walls,origin,kinds,points,paths,find,pieceFor,mm} from './service-data.js?v=22244791b2e4'
-import {movable} from './fixture-layer.js?v=22244791b2e4'
-import {wiring,worldPoint,tones} from './routes.js?v=22244791b2e4'
+import {extended,guests,clamp} from './navigation.mjs?v=a4ed7b89d59d'
+import {objects,partAt} from './objects.js?v=a4ed7b89d59d'
+import {priceRows,isEstimated} from './prices.js?v=a4ed7b89d59d'
+import {walls,origin,kinds,points,paths,find,pieceFor,mm} from './service-data.js?v=a4ed7b89d59d'
+import {movable} from './fixture-layer.js?v=a4ed7b89d59d'
+import {wiring,worldPoint,tones} from './routes.js?v=a4ed7b89d59d'
 
 const fmt=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2})
 const currency=n=>n==null?'По запросу':fmt.format(n)+' ₽'
@@ -235,12 +235,12 @@ export function explore(api,controls){
   const row=i=>{
    const r=rows[i];if(!r)return ''
    const unit=r.qty!==1?' · '+fmt.format(r.qty)+' '+r.unit:''
-   const price=r.total==null?'По запросу':currency(r.price)+(r.qty!==1?' / '+r.unit:'')
+   const price=r.total==null?'По запросу':(isEstimated(r)?'≈ ':'')+currency(r.price)+(r.qty!==1?' / '+r.unit:'')
    return '<article><div>'+text(r.name)+'</div><strong>'+text(price)+'</strong><div class="supplier"><a href="'+text(r.url)+'" target="_blank" rel="noopener noreferrer">'+text(r.seller)+' ↗</a><button data-row="'+i+'">В смете'+text(unit)+'</button></div></article>'
   }
   $('#matches').innerHTML='<h3>Где заказать</h3>'+row(idx[0])+
    (idx.length>1?'<details><summary>Связанные позиции · '+(idx.length-1)+'</summary>'+idx.slice(1).map(row).join('')+'</details>':'')+
-   '<p class="fine">Цена продавца или ориентир по смете. Проверьте наличие в Анапе. Общие материалы рассчитаны на гарнитур 4,8 м.</p>'
+   '<p class="fine">Знаком ≈ отмечены ориентировочные цены. Проверьте наличие в Анапе. Общие материалы рассчитаны на гарнитур 4,8 м.</p>'
  }
  function showItem(id){
   if(!Object.hasOwn(brief,id))return

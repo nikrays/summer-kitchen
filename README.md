@@ -21,13 +21,17 @@
 
 [Excel](documents/Anapa.xlsx) · [Закупки в PDF](documents/Anapa.pdf) · [Сети 4,8 м](documents/Services.pdf) · [Сети 3,8 м](documents/Services38.pdf) · [Раскрой](documents/Anapa-cutting.zip) · [Мастер-промпт](documents/Master-prompt.txt)
 
-Смета для ряда 4,8 м на 18 декабря 2026 года содержит 144 позиции. По известным ценам - 1 369 293,17 ₽. Ещё 21 позиция требует расчёта. Для короткой кухни доступны план, сети и раскрой. Цены и количество, введённые на сайте, остаются в браузере. Excel и PDF содержат исходные значения.
+**Под ключ от готовой коробки - 4 473 545,17 ₽** для ряда 4,8 м и стола на 12 человек. В смету на 18 декабря 2026 года вошли все 144 позиции. [21 ориентировочная цена](https://nikrays.github.io/summer-kitchen/?sheet=order&estimated=1) на 3 104 252 ₽ уже в этой сумме. С запасом 10% на весь проект получается 4 920 899,69 ₽.
+
+[Цены и магазины](https://nikrays.github.io/summer-kitchen/?sheet=materials&file=budget) · [Скачать расчёт с диапазонами цен](documents/Anapa-budget-21.pdf)
+
+Знак ≈ отмечает цены, которые нужно подтвердить у поставщиков и мастеров. На сайте можно менять цены и количество. Правки сохраняются в браузере. В Excel и PDF остаются исходные данные. Смета предполагает ровный пол, готовую крышу, стены и подведённые сети. Внешние сети, усиление основания, утепление, стяжка, бойлер и кондиционер в итог не входят. Для ряда 3,8 м доступны план, сети и раскрой.
 
 [32 панорамы 360° в 8К, ZIP](https://github.com/nikrays/summer-kitchen/releases/download/v1.1.0/Anapa-360-12.zip) · [75 ранних изображений, ZIP](https://github.com/nikrays/summer-kitchen/releases/download/v1.0.0/Anapa-photos-all.zip) · [7 рендеров 4К, ZIP](https://github.com/nikrays/summer-kitchen/releases/download/v1.0.0/Anapa-4K.zip)
 
 В новой серии на каждую длину гарнитура приходится по семь ракурсов днём и вечером. Ещё четыре панорамы показывают санузел. Размер каждой сферы 8 192 × 4 096 пикселей. В раннем архиве есть предыдущие варианты расстановки.
 
-[Выпуск 1.1 с документами](https://github.com/nikrays/summer-kitchen/releases/tag/v1.1.0) · [Заполнить задание для другого проекта](https://nikrays.github.io/summer-kitchen/?sheet=materials&file=prompt)
+[Выпуск 1.2 со сметой](https://github.com/nikrays/summer-kitchen/releases/tag/v1.2.0) · [Заполнить задание для другого проекта](https://nikrays.github.io/summer-kitchen/?sheet=materials&file=prompt)
 
 Вводные в шаблоне можно редактировать и скачать в TXT. Изменения хранятся до перезагрузки страницы.
 

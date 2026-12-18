@@ -1,4 +1,4 @@
-import {assetURL} from './paths.js?v=22244791b2e4'
+import {assetURL} from './paths.js?v=a4ed7b89d59d'
 const node = (tag, cls, text) => {
   const el = document.createElement(tag)
   if (cls) el.className = cls
@@ -11,8 +11,8 @@ const letter = i => String.fromCharCode(65+i)
 
 function renderSheet(sheet, viewport) {
   const cells = new Map()
-  const detailed = sheet.widths.length === 14
-  const widths = detailed ? [38,235,123,76,82,106,119,131,312,236,330,153,15,195] :
+  const detailed = sheet.widths.length >= 14
+  const widths = detailed ? [38,235,123,76,82,106,119,131,312,236,330,153,15,195,...(sheet.widths.length>14?[140]:[])] :
     sheet.widths.length === 8 ? [38,194,66,86,117,87,117,184] : [38,182,89,104,92,146]
   let table
   viewport.replaceChildren()
@@ -70,6 +70,7 @@ function renderSheet(sheet, viewport) {
       } else {
         cell.append(document.createTextNode(text))
       }
+      if (text==='Ориентир') cell.classList.add('bk-estimated')
       if (row.numbers?.includes(i)) cell.classList.add('bk-num')
       if (!head && (text==='Уточнить' || text==='Нет цен')) cell.classList.add('bk-pending')
       if (detailed && !head && kind==='row' && (i===4 || i===5)) cell.classList.add('bk-input')
@@ -162,7 +163,7 @@ export async function mountBook(root,signal) {
     cells = renderSheet(sheet,viewport)
     jumps.replaceChildren()
     if (sheet.widths.length>6) {
-      const long = sheet.widths.length===14
+      const long = sheet.widths.length>=14
       const header = sheet.rows.find(row=>row.kind==='head')
       const positions = long ? [['Позиции','B'],['Цены','F'],['Параметры','I'],['Продавцы','N']] :
         [['Состав','B'],['Сравнение','E'],['Ссылки','H']]
