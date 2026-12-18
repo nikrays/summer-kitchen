@@ -1,5 +1,5 @@
-import {assetURL} from './paths.js'
-import { readEdits, saveEdits, setPriceEdit, priceRows, priceSummary, sceneTarget } from './prices.js'
+import {assetURL} from './paths.js?v=cfcf79076a56'
+import { readEdits, saveEdits, setPriceEdit, priceRows, priceSummary, sceneTarget } from './prices.js?v=cfcf79076a56'
 
 const format = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3})
 const money = value => value == null ? 'По запросу' : format.format(value) + ' ₽'

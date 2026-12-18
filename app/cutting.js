@@ -1,4 +1,4 @@
-import {assetURL} from './paths.js'
+import {assetURL} from './paths.js?v=cfcf79076a56'
 const colors={body:['#d7dfd1','#c2cdbe'],face:['#dcb692','#cda17a'],back:['#dedcd3','#d0cec3']}
 const names={body:'Корпуса',face:'Фасады',back:'Задние стенки'}
 const byPart={'kitchen-fridge':'F','kitchen-oven':'O','kitchen-extra':'D','kitchen-sink':'S','kitchen-washer':'P','kitchen-drawers':'I','kitchen-corner':'C','grill-station':'R','kitchen-extra-upper':'U1','kitchen-upper':'U3','kitchen-hood':'UH','kitchen-shelf':'N','kitchen-worktop':'D'}

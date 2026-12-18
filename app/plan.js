@@ -1,4 +1,4 @@
-import {extended,guests,center,chairs as seatX,left,right} from './navigation.mjs'
+import {extended,guests,center,chairs as seatX,left,right} from './navigation.mjs?v=cfcf79076a56'
 const xl=Math.round(left*1000),xr=Math.round(right*1000),xc=Math.round(center*1000),row=seatX.map(v=>Math.round(v*1000))
 const delta=extended?1000:0
 // Plan geometry uses millimetres. Conversion to the 3D scene happens at the boundary.

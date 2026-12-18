@@ -1,5 +1,5 @@
-import {assetURL} from './paths.js'
-import {archives} from './archive.js'
+import {assetURL} from './paths.js?v=cfcf79076a56'
+import {archives} from './archive.js?v=cfcf79076a56'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(n,max))
 const pad=n=>String(n).padStart(2,'0')
@@ -102,7 +102,7 @@ export async function mountGallery(root,args,events={}){
   }
   try{
    if(series==='360'){
-    const [image,mod]=await Promise.all([readImage(assetURL(pic.file)),import('./gallery-pano.js')])
+    const [image,mod]=await Promise.all([readImage(assetURL(pic.file)),import('./gallery-pano.js?v=cfcf79076a56')])
     if(token!==serial||signal.aborted)return
     sphere??=mod.panorama(canvas)
     canvas.hidden=false;sphere.setImage(pic,image);stage.classList.add('panorama')

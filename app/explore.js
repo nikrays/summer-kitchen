@@ -1,11 +1,11 @@
-import {assetURL} from './paths.js'
+import {assetURL} from './paths.js?v=cfcf79076a56'
 import {Vector3} from '../vendor/three.module.min.js'
-import {extended,guests,clamp} from './navigation.mjs'
-import {objects,partAt} from './objects.js'
-import {priceRows} from './prices.js'
-import {walls,origin,kinds,points,paths,find,pieceFor,mm} from './service-data.js'
-import {movable} from './fixture-layer.js'
-import {wiring,worldPoint,tones} from './routes.js'
+import {extended,guests,clamp} from './navigation.mjs?v=cfcf79076a56'
+import {objects,partAt} from './objects.js?v=cfcf79076a56'
+import {priceRows} from './prices.js?v=cfcf79076a56'
+import {walls,origin,kinds,points,paths,find,pieceFor,mm} from './service-data.js?v=cfcf79076a56'
+import {movable} from './fixture-layer.js?v=cfcf79076a56'
+import {wiring,worldPoint,tones} from './routes.js?v=cfcf79076a56'
 
 const fmt=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2})
 const currency=n=>n==null?'По запросу':fmt.format(n)+' ₽'
