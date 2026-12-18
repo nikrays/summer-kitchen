@@ -1,0 +1,26 @@
+<!doctype html><html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Раскрой гарнитура · Летняя кухня</title>
+<link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="cutting.css"></head>
+<body class="cutting-root">
+<header><a id="cutHome" href="../">← К интерьеру</a><nav><a href="order.html" id="cutOrder">Смета</a><a href="../documents/Anapa-cutting.zip" download>Карты и CSV ↓</a></nav></header>
+<main>
+<div class="title"><h1>Раскрой гарнитура</h1><div id="runs"><button data-run="48">4,8 м</button><button data-run="38">3,8 м</button></div></div>
+<p id="cutNote">Загрузка карт…</p>
+<section class="pages">
+ <div class="paper">
+  <div id="boards"></div>
+  <div id="sheetsNav"></div>
+  <svg id="board" viewBox="-24 -26 2848 2122" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Выбор детали на листе"></svg>
+  <p id="stock"></p>
+ </div>
+ <aside>
+  <label>Узел гарнитура<select id="cabinet"></select></label>
+  <div id="node"></div>
+  <div id="pcs" role="group" aria-label="Детали модуля"></div>
+  <div id="piece"></div>
+ </aside>
+</section>
+<details><summary>Условия для мебельного цеха</summary><div id="terms"></div></details>
+</main>
+<script type="module" src="cutting.js"></script></body></html>

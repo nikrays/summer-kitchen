@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1c19">
+<title>Галерея · Летняя кухня</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="gallery.css">
+</head>
+<body class="gallery-root">
+<header class="album-bar">
+ <a id="albumHome" href="../" aria-label="Вернуться в интерьер"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>К интерьеру</span></a>
+ <h1>Галерея</h1>
+ <nav id="albumTabs" aria-label="Серии">
+  <button data-tag="4k">4К <small>7</small></button>
+  <button data-tag="art">Концепции <small>12</small></button>
+  <button data-tag="360">360° <small id="panoCount"></small></button>
+ </nav>
+ <div class="album-actions">
+  <a href="../gallery/4k/frame0.png" id="albumSave" aria-label="Скачать кадр" title="Скачать оригинал" download><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Кадр</span></a>
+  <button id="albumZip" aria-expanded="false" aria-controls="zipMenu">Архивы <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div id="zipMenu" hidden>
+   <button data-zip="4k">Только 4K <small>7 кадров · 90 МБ</small></button>
+   <button data-zip="art">Концепции <small>12 кадров · 30 МБ</small></button>
+   <button data-zip="all">Ранний архив <small>75 файлов · 198 МБ</small></button>
+  </div>
+ </div>
+</header>
+<section id="albumStage" aria-label="Просмотр кадра">
+ <div id="albumImage" tabindex="0" aria-label="Приблизить колесом, повернуть панораму перетаскиванием">
+  <img id="albumMini" alt="" draggable="false">
+  <img id="albumPhoto" alt="" draggable="false" hidden>
+  <canvas id="albumSphere" hidden></canvas>
+ </div>
+ <div class="album-float">
+  <button id="albumPrev" aria-label="Предыдущий кадр"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button id="albumNext" aria-label="Следующий кадр"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+ </div>
+ <div class="album-zoom">
+  <button id="albumOut" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="albumReset" title="Исходный ракурс" aria-label="Восстановить ракурс"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg></button>
+  <button id="albumIn" aria-label="Приблизить"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+ </div>
+ <div id="albumWait" role="status">Открываем оригинал…</div>
+</section>
+<footer class="album-foot">
+ <div class="album-meta">
+  <div class="album-caption" aria-live="polite">
+   <small id="albumCount"></small><h2 id="albumTitle"></h2><span id="albumSize"></span>
+  </div>
+  <div class="album-modes">
+   <div id="albumRun" hidden><button data-run="48">4,8 м</button><button data-run="38">3,8 м</button></div>
+   <div id="albumDay"><button data-light="day">День</button><button data-light="night">Ночь</button></div>
+  </div>
+ </div>
+ <p id="albumNote"></p>
+ <div id="albumStrip" role="group" aria-label="Выбрать кадр"></div>
+</footer>
+<div id="zipStatus" hidden><span role="status"></span><button>Отменить</button></div>
+<script type="module" src="gallery.js"></script>
+</body></html>

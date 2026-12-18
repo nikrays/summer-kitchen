@@ -1,0 +1,59 @@
+@import "./workbook.css";
+@import "./pdf-reader.css";
+:host{display:block;height:100%;width:100%}
+.materials-root,.materials-root *{box-sizing:border-box}
+.materials-root{margin:0;width:100%;height:100%;min-width:0;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:#f6f3ed;color:#292721;font:15px/1.4 Arial,sans-serif}
+body.materials-root{height:100dvh}
+.doc-bar{display:flex;align-items:center;gap:20px;padding:14px 24px;background:#24231f;color:#fffdf5}
+.doc-bar a,#docTabs button,.doc-note button{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;text-decoration:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer;gap:8px;padding:9px 12px}
+.doc-bar a{font-size:14px;border-radius:30px;min-height:39px}
+.doc-bar h1{font:normal 29px/1.05 Georgia,serif;letter-spacing:-.03em;margin:0 auto 0 0}
+.doc-bar a:hover{background:#ffffff14}
+.doc-bar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.doc-bar #docHome{margin-left:-10px}
+.doc-bar #docDownload{background:#fcf8ef;color:#25241f;padding-inline:16px}
+#docDownload:hover{background:#ebd1ac}
+#docCut{border:1px solid #ffffff52}
+#docTabs{display:flex;gap:20px;padding:0 25px;border-bottom:1px solid #d5d1c8;background:#fffdf8}
+#docTabs button{height:51px;border-bottom:3px solid transparent;padding:3px 6px 0}
+#docTabs button small{font:11px/1.5 Arial,sans-serif;color:#635e58;border:1px solid #d1ccc1;border-radius:4px;padding:1px 4px}
+#docTabs button[aria-pressed=true]{border-color:#915f35;color:#6d411d}
+#docTabs button[aria-pressed=true] small{border-color:#dac2a8;background:#f6e6d4;color:inherit}
+#docTabs button:hover{color:#884e24;background:#f8f3ec}
+.doc-select{display:none}
+#docPage{min-height:0;position:relative;min-width:0;overflow:hidden}
+.doc-pane{height:100%;width:100%;min-height:0;min-width:0}
+.doc-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#50483e;background:#f5f2ec;flex-wrap:wrap;align-content:center}
+.doc-note button{text-decoration:underline;padding:4px;color:#734826}
+.materials-root :focus-visible{outline:3px solid #c58648;outline-offset:-3px}
+@media(max-width:1020px),(max-height:520px){
+ .doc-bar{padding:9px 12px;gap:8px}
+ .doc-bar h1{font-size:23px}
+ .doc-bar #docHome{margin:0}
+ #docHome span,#docTabs{display:none}
+ .doc-select{display:block;background:#fffdf9;border-bottom:1px solid #dbd6cc;padding:4px 14px}
+ #docSelect{font:15px Arial,sans-serif;width:100%;height:37px;border:0;color:#33291f;background:#fffdf9}
+ .doc-bar a,.doc-bar #docDownload{font-size:13px;min-height:37px;padding:7px 11px;gap:6px}
+}
+@media(max-width:436px){
+ .doc-bar{padding:8px 9px;gap:6px}
+ .doc-bar a,.doc-bar #docDownload{padding:6px 9px}
+ .doc-bar h1{font-size:20px}
+ #docHome svg{width:17px}
+}
+@media(max-width:375px){.doc-bar h1{font-size:18px}.doc-bar #docDownload span{display:none}.doc-bar #docDownload{padding-inline:13px}}
+@media(max-height:440px) and (min-width:600px){
+ .materials-root{grid-template-rows:auto minmax(0,1fr)}
+ .doc-bar h1{display:none}
+ #docCut{margin-left:auto}
+ .doc-select{position:absolute;top:9px;left:62px;border-radius:24px;padding:0 10px;width:min(42%,350px)}
+}
+
+.doc-template{display:flex;flex-direction:column;gap:12px;width:min(100%,1040px);height:100%;margin:auto;padding:clamp(12px,2.4vw,28px)}
+.doc-template div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.doc-template h2{font:400 clamp(21px,2.4vw,30px)/1.07 Georgia,serif;letter-spacing:-.02em;margin:0}
+.doc-template button{border:none;color:white;background:#325743;border-radius:30px;font:14px Arial,sans-serif;padding:12px 17px;cursor:pointer}
+.doc-template p{font-size:14px;margin:0 0 4px;color:#665f54}
+.doc-template textarea{resize:none;flex:1;min-height:0;width:100%;border:1px solid #d2cbbb;background:#fffdf8;border-radius:14px;color:#252421;padding:clamp(12px,2.1vw,28px);font:16px/1.56 Arial,sans-serif}
+@media(max-width:370px){.doc-template button{font-size:13px;padding-inline:12px}}
+@media(max-height:490px){.doc-template p{display:none}.doc-template{gap:5px;padding-block:5px}.doc-template h2{font-size:20px}.doc-template button{padding-block:8px}}

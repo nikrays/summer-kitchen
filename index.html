@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#201f1c">
 <title>Летняя кухня · 3D-прогулка</title>
-<link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="plan.css">
-<link rel="stylesheet" href="inspect.css">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="app/style.css">
+<link rel="stylesheet" href="app/plan.css">
+<link rel="stylesheet" href="app/inspect.css">
 </head>
 <body data-mode="camera">
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -32,15 +32,19 @@
 <canvas id="view" tabindex="0" aria-label="Интерактивный интерьер. Тяните мышью для обзора."></canvas>
 <div id="shade"></div>
 <header>
-<div class="identity"><img src="mark.svg" alt=""><div><h1>Летняя кухня</h1><p title="Площадь общей комнаты без санузла и перегородок">34,43 м² <i></i> <span class="capacity" aria-label="Мест за столом"><button data-seats="8" title="Стол на 8 мест">8</button><button data-seats="12" title="Разложить стол на 12 мест">12</button> мест</span></p></div></div>
+<div class="identity"><img src="assets/mark.svg" alt=""><div><h1>Летняя кухня</h1><p title="Площадь общей комнаты без санузла и перегородок">34,43 м² <i></i> <span class="capacity">12 мест</span></p></div></div>
 <div class="length glass" role="group" aria-label="Длина гарнитура"><span>Гарнитур</span><button data-length="48">4,8 м</button><button data-length="38">3,8 м</button></div>
 <div class="tools">
-<a class="glass price-link" id="showOrder" href="order.html" title="Смета и магазины" aria-label="Открыть смету"><svg viewBox="0 0 24 24"><path d="M5 3h14v19l-3.5-2.5L12 22l-3.5-2.5L5 22zM9 8h6m-6 4h6m-6 4h3"/></svg><span>Смета</span></a>
+<div class="glass resources" role="group" aria-label="Файлы проекта">
+<a class="price-link" id="showGallery" href="app/gallery.html" aria-label="Галерея" title="Галерея и архивы"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9" r="1.6"/><path d="m3 17 4-4 3 3 6-6 5 5"/></svg><span>Галерея</span></a>
+<a class="price-link" id="showMaterials" href="app/materials.html" aria-label="Материалы" title="Материалы · Excel, PDF и раскрой"><svg viewBox="0 0 24 24"><path d="M3 19.5a1 1 0 0 1-1-1V5.6A1.6 1.6 0 0 1 3.6 4H9l2.5 3h8.9A1.6 1.6 0 0 1 22 8.6v9.9a1 1 0 0 1-1 1Z M3 10h18"/></svg><span>Материалы</span></a>
+<a class="price-link" id="showOrder" href="app/order.html" title="Смета и магазины" aria-label="Открыть смету"><svg viewBox="0 0 24 24"><path d="M5 3h14v19l-3.5-2.5L12 22l-3.5-2.5L5 22zM9 8h6m-6 4h6m-6 4h3"/></svg><span>Смета</span></a>
+</div>
 <div class="glass" id="light" aria-label="Освещение">
 <button id="day" aria-label="День" title="Дневной свет" aria-pressed="true"><svg><use href="#sun"/></svg><span>День</span></button>
 <button id="night" aria-label="Вечер" title="Вечерний свет" aria-pressed="false"><svg><use href="#moon"/></svg><span>Вечер</span></button>
 </div>
-<button class="glass circle" id="details" aria-label="О проекте и размерах" title="О проекте и размерах"><svg><use href="#info"/></svg></button>
+<button class="glass circle" id="details" aria-label="О проекте и настройках" title="О проекте и настройках"><svg><use href="#info"/></svg></button>
 <button class="glass circle" id="full" aria-label="Во весь экран" title="Во весь экран"><svg><use href="#expand"/></svg></button>
 </div>
 </header>
@@ -66,6 +70,7 @@
 <button aria-label="Обычная 3D-графика" title="Интерактивная графика" id="realtime" aria-pressed="false">3D</button>
 </div>
 <div id="side">
+<button id="graphics" class="circle glass" title="Графика и быстродействие" aria-label="Настройки графики"><svg viewBox="0 0 24 24"><path d="M3.9 19a10 10 0 1 1 16.2 0Z M12 14.5l4.7-6.1M5 13h1.5M8 7.5l1 1.3M12 5.5V7M17.5 13H19"/><circle cx="12" cy="15" r="1.5"/></svg></button>
 <button id="saveShot" class="circle glass" title="Сохранить кадр без панелей" aria-label="Сохранить кадр"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
 <button class="circle glass" id="bath" aria-label="В санузел" title="Перейти в санузел · B"><svg viewBox="0 0 24 24"><path d="M4 21h16M6 20V3h12v17M6 3l8 2v16l-8-1m5-7v-2"/></svg></button>
 <button id="labels" class="circle glass" aria-pressed="false" title="Размеры зон" aria-label="Размеры зон"><svg><use href="#pin"/></svg></button>
@@ -93,7 +98,7 @@
 <button id="dismiss" class="circle" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
 <div id="copy"></div>
 </dialog>
-<div id="load"><div class="loading"><img src="mark.svg" alt=""><span>Собираем интерьер</span><div></div></div></div>
+<div id="load"><div class="loading"><img src="assets/mark.svg" alt=""><span>Собираем интерьер</span><div></div></div></div>
 </main>
-<script type="module" src="app.js"></script>
+<script type="module" src="app/app.js"></script>
 </body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Смета · Летняя кухня в Анапе</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="order.css">
+</head>
+<body class="order-root">
+<header>
+  <a class="home" href="../"><img alt="" src="../assets/mark.svg">К интерьеру</a>
+  <nav class="actions" aria-label="Документы">
+    <a id="cutting" href="cutting.html">Раскрой</a>
+    <a href="../documents/Anapa.pdf" download aria-label="Скачать проект в PDF">PDF</a>
+    <a href="../documents/Anapa.xlsx" download aria-label="Скачать исходную смету в Excel">Excel</a>
+    <a id="print" href="order.html" target="_blank" rel="noopener">Печать</a>
+  </nav>
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <h1>Смета летней кухни</h1>
+      <p class="meta">Анапа · Цены на 18 декабря 2026 · Комната 34,43 м² · Санузел 1,88 м²</p>
+      <p class="configuration" id="configuration"></p>
+    </div>
+    <div class="budget">
+      <span id="caption">По известным ценам</span>
+      <strong id="total">Загрузка…</strong>
+      <p id="missing"></p>
+    </div>
+  </section>
+  <p class="warning" id="short" hidden>В сцене кухня 3,8 м. Здесь приведены цены и количества для ряда 4,8 м. Полной сметы для короткой кухни пока нет. Её размеры и детали доступны в раскрое.</p>
+  <p class="warning" id="failure" role="alert" hidden></p>
+  <section id="orders" hidden>
+    <div class="photos" role="group" aria-label="Быстрый выбор раздела">
+      <button type="button" data-zone="Очаг" aria-pressed="false"><img alt="" src="../assets/cameras/guests-c1.webp"><span>Очаг</span></button>
+      <button type="button" data-zone="Кухня" aria-pressed="false"><img alt="" src="../assets/cameras/guests-c2.webp"><span>Кухня</span></button>
+      <button type="button" data-zone="Столовая" aria-pressed="false"><img alt="" src="../assets/cameras/guests-c3.webp"><span>Столовая</span></button>
+      <button type="button" data-zone="Гостиная" aria-pressed="false"><img alt="" src="../assets/cameras/guests-c4.webp"><span>Гостиная</span></button>
+    </div>
+    <div class="variants">
+      <div class="design-toggle" role="group" aria-label="Сравнить декоры">
+        <button type="button" data-decor="H1714" aria-pressed="true">Линкольн</button>
+        <button type="button" data-decor="H3710" aria-pressed="false">Карини</button>
+      </div>
+      <p id="comparison"></p>
+      <button id="guest" hidden></button>
+    </div>
+    <details id="finance">
+      <summary><span>Гарнитур с работами <b id="furniture"></b></span><span>Вся кухня с подсветкой <b id="kitchenTotal"></b></span></summary>
+      <p>Показаны известные суммы. Выберите строку, чтобы посмотреть её состав. Подсветка входит в раздел «Свет» и учитывается в общем итоге один раз.</p>
+      <div id="breakdown"></div>
+    </details>
+    <details id="how">
+      <summary>Что проверить до заказа</summary>
+      <div class="instructions">
+        <p>Коробка внутри 7800 × 4700 мм. В архитектурном проекте проём витража 5065 × 2400 мм, в конструктиве 5070 × 2430 мм. Перемерьте готовый проём, уровни пола и выводы коммуникаций.</p>
+        <p>Слева мангал, справа казан. До строительства нужны заключение печника и проект вентиляции. На визуализации нельзя определять дымовые каналы, пожарные отступы и нагрузку на основание.</p>
+        <p>Для ЛДСП нужен сухой режим. Отдельно стоящий холодильник рассчитан на +16…+38 °C в помещении. До заказа согласуйте его соседство с духовкой и сезонный слив воды из техники.</p>
+        <p>Сверьте образцы материалов и размеры с продавцами. Уточните доставку в Анапу, подъём и монтаж. Если позиция включена в другой счёт, укажите ноль в количестве.</p>
+      </div>
+    </details>
+    <div class="filter">
+      <label>Раздел<select id="zone"><option value="">Все разделы</option></select></label>
+      <label>Продавец<select id="seller"><option value="">Все продавцы</option></select></label>
+      <label class="search">Поиск<input id="search" type="search" placeholder="Название или артикул"></label>
+      <label class="check"><input type="checkbox" id="unknown">Без цены</label>
+      <button id="clear">Снять фильтры</button>
+    </div>
+    <div class="result">
+      <div><h2 id="part">Все позиции</h2><span id="count" aria-live="polite"></span></div>
+      <div class="request"><button id="unpick" hidden>Снять отметки</button><button id="quote">Скопировать запрос</button></div>
+    </div>
+    <p class="edit">Меняйте количество и цену в таблице. В запрос попадут отмеченные строки или вся выборка, если отметок нет. Ваши правки хранятся в браузере. В PDF и Excel остаются исходные данные.</p>
+    <p role="status" id="status"></p>
+    <textarea id="draft" aria-label="Текст запроса" readonly rows="7" hidden></textarea>
+    <div class="grid">
+      <table aria-label="Позиции сметы">
+        <thead><tr><th scope="col">Позиция и параметры</th><th scope="col">Где заказать</th><th scope="col">Количество</th><th scope="col">Цена, ₽</th><th scope="col">Сумма, ₽</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="none" hidden>Подходящих позиций нет. Измените поиск или снимите фильтры.</p>
+    <footer>
+      <button id="restore">Вернуть исходные цены и количество</button>
+      <button id="top">К фильтрам</button>
+    </footer>
+  </section>
+</main>
+<script type="module" src="order.js"></script>
+</body>
+</html>
