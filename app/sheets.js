@@ -1,12 +1,12 @@
-import {assetURL} from './paths.js?v=cfcf79076a56'
-import {extended,guests} from './navigation.mjs?v=cfcf79076a56'
+import {assetURL} from './paths.js?v=91d61f80e679'
+import {extended,guests} from './navigation.mjs?v=91d61f80e679'
 
 const views={
- gallery:()=>import('./gallery.js?v=cfcf79076a56').then(m=>m.mountGallery),
- materials:()=>import('./materials.js?v=cfcf79076a56').then(m=>m.mountMaterials),
- order:()=>import('./order.js?v=cfcf79076a56').then(m=>m.mountOrder),
- services:()=>import('./services.js?v=cfcf79076a56').then(m=>m.mountServices),
- cutting:()=>import('./cutting.js?v=cfcf79076a56').then(m=>m.mountCutting)
+ gallery:()=>import('./gallery.js?v=91d61f80e679').then(m=>m.mountGallery),
+ materials:()=>import('./materials.js?v=91d61f80e679').then(m=>m.mountMaterials),
+ order:()=>import('./order.js?v=91d61f80e679').then(m=>m.mountOrder),
+ services:()=>import('./services.js?v=91d61f80e679').then(m=>m.mountServices),
+ cutting:()=>import('./cutting.js?v=91d61f80e679').then(m=>m.mountCutting)
 }
 const labels={gallery:'Галерея',materials:'Материалы проекта',order:'Смета и магазины',services:'Развёртки стен',cutting:'Карта раскроя'}
 export function mountSheets(actions){
@@ -49,7 +49,7 @@ export function mountSheets(actions){
   wait.textContent=labels[name]
   root.append(wait)
   try{
-   const [mount,html]=await Promise.all([views[name](),fetch(assetURL(name+'.html')+'?v=cfcf79076a56',{signal}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()})])
+   const [mount,html]=await Promise.all([views[name](),fetch(assetURL(name+'.html')+'?v=91d61f80e679',{signal}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()})])
    if(signal.aborted)return
    const tpl=new DOMParser().parseFromString(html,'text/html')
    const body=document.createElement('div')

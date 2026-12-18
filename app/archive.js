@@ -1,4 +1,4 @@
-import {assetURL} from './paths.js?v=cfcf79076a56'
+import {assetURL} from './paths.js?v=91d61f80e679'
 const bytes=encoded=>Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
 
 async function checkedImage(pic,signal){

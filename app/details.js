@@ -1,4 +1,4 @@
-import {extended,guests,center} from './navigation.mjs?v=cfcf79076a56'
+import {extended,guests,center} from './navigation.mjs?v=91d61f80e679'
 export const zones=[
  {title:'Стол',heading:'Обеденная группа',at:[center,.91,2.12],camera:3,
  rows:[['Стол','3 100 × 960 мм'],['Высота','750 мм'],['Стул','480 × 560 мм'],['Посадочных мест','12'],['Шаг вдоль стола','620 мм']],

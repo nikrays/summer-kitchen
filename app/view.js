@@ -1,7 +1,7 @@
-import {assetURL} from './paths.js?v=cfcf79076a56'
-import {cameraMesh,fixedBuffer,movingIndex,panoramaWindow} from './motion.js?v=cfcf79076a56'
-import {attachFurniture,reflectRoom} from './fixture-layer.js?v=cfcf79076a56'
-import {extended,guests,prefix} from './navigation.mjs?v=cfcf79076a56'
+import {assetURL} from './paths.js?v=91d61f80e679'
+import {cameraMesh,fixedBuffer,movingIndex,panoramaWindow} from './motion.js?v=91d61f80e679'
+import {attachFurniture,reflectRoom} from './fixture-layer.js?v=91d61f80e679'
+import {extended,guests,prefix} from './navigation.mjs?v=91d61f80e679'
 import * as T from '../vendor/three.module.min.js'
 const vs=`
  attribute vec4 nrm, pigment, daylight, lamps;
